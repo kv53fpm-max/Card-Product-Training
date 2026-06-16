@@ -152,8 +152,8 @@ button:disabled {
 
 .controls-panel {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
+  grid-template-columns: 1fr;
+  align-items: stretch;
   gap: 16px;
   margin-bottom: 22px;
   padding: 16px;
@@ -166,6 +166,46 @@ button:disabled {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.search-control,
+.advanced-filters {
+  display: grid;
+  gap: 8px;
+}
+
+.search-control input,
+.advanced-filters select {
+  min-height: 42px;
+  border: 2px solid #3a3a3a;
+  border-radius: 0;
+  background: #101010;
+  color: #f3f0ea;
+  font: inherit;
+  font-weight: 800;
+  padding: 0 12px;
+}
+
+.advanced-filters {
+  grid-template-columns: auto repeat(3, minmax(130px, auto)) minmax(180px, 1fr);
+  align-items: center;
+}
+
+.advanced-filters label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d9d2c8;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.advanced-filters input {
+  accent-color: #ff6b00;
+}
+
+.price-range-control {
+  justify-content: flex-end;
 }
 
 .control-label {
@@ -221,11 +261,13 @@ button:disabled {
 }
 
 .sort-control select {
-  min-width: 190px;
+  min-width: 260px;
   padding: 0 10px;
   cursor: pointer;
 }
 
+.search-control input:focus,
+.advanced-filters select:focus,
 .sort-control select:focus,
 .filter-button:focus-visible,
 .button:focus-visible,
@@ -651,6 +693,9 @@ button:disabled {
 
 .empty-state {
   grid-column: 1 / -1;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
   margin: 0;
   padding: 24px;
   border: 2px solid #303030;
@@ -660,6 +705,10 @@ button:disabled {
   font-weight: 900;
   text-align: center;
   text-transform: uppercase;
+}
+
+.empty-state p {
+  margin: 0;
 }
 
 .product-card__details h4 {
@@ -943,6 +992,19 @@ button:disabled {
     justify-content: space-between;
   }
 
+  .advanced-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .advanced-filters .control-label,
+  .price-range-control {
+    grid-column: 1 / -1;
+  }
+
+  .price-range-control {
+    justify-content: stretch;
+  }
+
   .products-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -990,8 +1052,13 @@ button:disabled {
     gap: 8px;
   }
 
-  .sort-control select {
+  .sort-control select,
+  .advanced-filters select {
     width: 100%;
+  }
+
+  .advanced-filters {
+    grid-template-columns: 1fr;
   }
 
   .products-grid {

@@ -295,6 +295,69 @@ const translations = {
   },
 };
 
+Object.assign(translations.ru, {
+  searchLabel: "Поиск",
+  searchPlaceholder: "Search products",
+  advancedFiltersLabel: "Фильтры",
+  inStockOnly: "Только в наличии",
+  onSaleOnly: "Только со скидкой",
+  ratingFourPlus: "Рейтинг 4+",
+  priceRangeLabel: "Цена",
+  priceAll: "Все",
+  priceUnder100: "До $100",
+  price100To500: "$100-$500",
+  price500Plus: "$500+",
+  resetFilters: "Сбросить фильтры",
+  sortRatingHighLow: "Рейтинг: по убыванию",
+  sortNewestFirst: "Сначала новые",
+  sortDiscountHighLow: "Скидка: по убыванию",
+  sortNameAZ: "Название: A-Z",
+  sortNameZA: "Название: Z-A",
+  sortStockFirst: "Сначала в наличии",
+});
+
+Object.assign(translations.en, {
+  searchLabel: "Search",
+  searchPlaceholder: "Search products",
+  advancedFiltersLabel: "Filters",
+  inStockOnly: "In stock only",
+  onSaleOnly: "On sale only",
+  ratingFourPlus: "Rating 4+",
+  priceRangeLabel: "Price range",
+  priceAll: "All",
+  priceUnder100: "Under $100",
+  price100To500: "$100-$500",
+  price500Plus: "$500+",
+  resetFilters: "Reset filters",
+  sortRatingHighLow: "Rating: high to low",
+  sortNewestFirst: "Newest first",
+  sortDiscountHighLow: "Discount: high to low",
+  sortNameAZ: "Name: A to Z",
+  sortNameZA: "Name: Z to A",
+  sortStockFirst: "In stock first",
+});
+
+Object.assign(translations.ua, {
+  searchLabel: "Пошук",
+  searchPlaceholder: "Search products",
+  advancedFiltersLabel: "Фільтри",
+  inStockOnly: "Лише в наявності",
+  onSaleOnly: "Лише зі знижкою",
+  ratingFourPlus: "Рейтинг 4+",
+  priceRangeLabel: "Ціна",
+  priceAll: "Усі",
+  priceUnder100: "До $100",
+  price100To500: "$100-$500",
+  price500Plus: "$500+",
+  resetFilters: "Скинути фільтри",
+  sortRatingHighLow: "Рейтинг: від вищого",
+  sortNewestFirst: "Спочатку нові",
+  sortDiscountHighLow: "Знижка: від більшої",
+  sortNameAZ: "Назва: A-Z",
+  sortNameZA: "Назва: Z-A",
+  sortStockFirst: "Спочатку в наявності",
+});
+
 const products = [];
 
 const app = document.getElementById("app");
@@ -313,6 +376,13 @@ let cartTotal = 0;
 let openedProductId = null;
 let activeCategory = "All";
 let activeSort = "default";
+let searchQuery = "";
+let activeFilters = {
+  inStockOnly: false,
+  onSaleOnly: false,
+  ratingFourPlus: false,
+  priceRange: "all",
+};
 let currentLanguage = "ru";
 let isLoggedIn = false;
 let isAccountMenuOpen = false;
@@ -720,6 +790,14 @@ function localize(value) {
   return value[currentLanguage] || value.en;
 }
 
+function escapeAttribute(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 function formatCountdown(milliseconds) {
   const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
   const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
@@ -907,24 +985,130 @@ function setActiveProductImage(productId, imageIndex) {
 }
 
 function getVisibleProducts() {
-  const filteredProducts =
-    activeCategory === "All"
-      ? [...products]
-      : products.filter((product) => product.category === activeCategory);
+  let visibleProducts = [...products];
+
+  visibleProducts = applySearch(visibleProducts);
+
+  if (activeCategory !== "All") {
+    visibleProducts = visibleProducts.filter((product) => product.category === activeCategory);
+  }
+
+  visibleProducts = applyFilters(visibleProducts);
+  visibleProducts = applySorting(visibleProducts);
+
+  return visibleProducts;
+}
+
+function applySearch(productsToSearch) {
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  if (!normalizedQuery) {
+    return productsToSearch;
+  }
+
+  return productsToSearch.filter((product) => {
+    const searchableText = [
+      localize(product.title),
+      product.category,
+      t().categories[product.category],
+      product.brand,
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    return searchableText.includes(normalizedQuery);
+  });
+}
+
+function applyFilters(productsToFilter) {
+  return productsToFilter.filter((product) => {
+    if (activeFilters.inStockOnly && product.stock <= 0) {
+      return false;
+    }
+
+    if (activeFilters.onSaleOnly && product.oldPrice <= product.price) {
+      return false;
+    }
+
+    if (activeFilters.ratingFourPlus && product.rating < 4) {
+      return false;
+    }
+
+    if (activeFilters.priceRange === "under-100" && product.price >= 100) {
+      return false;
+    }
+
+    if (
+      activeFilters.priceRange === "100-500" &&
+      (product.price < 100 || product.price > 500)
+    ) {
+      return false;
+    }
+
+    if (activeFilters.priceRange === "500-plus" && product.price < 500) {
+      return false;
+    }
+
+    return true;
+  });
+}
+
+function applySorting(productsToSort) {
+  const sortedProducts = [...productsToSort];
 
   if (activeSort === "price-asc") {
-    return filteredProducts.sort((firstProduct, secondProduct) => {
-      return firstProduct.price - secondProduct.price;
-    });
+    return sortedProducts.sort((firstProduct, secondProduct) => firstProduct.price - secondProduct.price);
   }
 
   if (activeSort === "price-desc") {
-    return filteredProducts.sort((firstProduct, secondProduct) => {
-      return secondProduct.price - firstProduct.price;
+    return sortedProducts.sort((firstProduct, secondProduct) => secondProduct.price - firstProduct.price);
+  }
+
+  if (activeSort === "rating-desc") {
+    return sortedProducts.sort((firstProduct, secondProduct) => secondProduct.rating - firstProduct.rating);
+  }
+
+  if (activeSort === "newest") {
+    return sortedProducts.sort((firstProduct, secondProduct) => secondProduct.id - firstProduct.id);
+  }
+
+  if (activeSort === "discount-desc") {
+    return sortedProducts.sort((firstProduct, secondProduct) => {
+      return getProductDiscount(secondProduct) - getProductDiscount(firstProduct);
     });
   }
 
-  return filteredProducts;
+  if (activeSort === "name-asc") {
+    return sortedProducts.sort((firstProduct, secondProduct) => {
+      return localize(firstProduct.title).localeCompare(localize(secondProduct.title));
+    });
+  }
+
+  if (activeSort === "name-desc") {
+    return sortedProducts.sort((firstProduct, secondProduct) => {
+      return localize(secondProduct.title).localeCompare(localize(firstProduct.title));
+    });
+  }
+
+  if (activeSort === "stock-desc") {
+    return sortedProducts.sort((firstProduct, secondProduct) => secondProduct.stock - firstProduct.stock);
+  }
+
+  return sortedProducts;
+}
+
+function resetFilters() {
+  searchQuery = "";
+  activeCategory = "All";
+  activeSort = "default";
+  activeFilters = {
+    inStockOnly: false,
+    onSaleOnly: false,
+    ratingFourPlus: false,
+    priceRange: "all",
+  };
+  openedProductId = null;
+  renderProductsPage();
 }
 
 function renderHeader() {
@@ -1101,18 +1285,10 @@ function renderProductsPage() {
 
     <section class="content-shell">
       <section class="controls-panel" aria-label="Product controls">
-        <div class="filter-group" id="filterControls" aria-label="Filter products by category">
-          ${renderFilterButtons()}
-        </div>
-
-        <label class="sort-control" for="sortSelect">
-          <span class="control-label">${t().sortLabel}</span>
-          <select id="sortSelect">
-            <option value="default" ${activeSort === "default" ? "selected" : ""}>${t().sortDefault}</option>
-            <option value="price-asc" ${activeSort === "price-asc" ? "selected" : ""}>${t().sortLowHigh}</option>
-            <option value="price-desc" ${activeSort === "price-desc" ? "selected" : ""}>${t().sortHighLow}</option>
-          </select>
-        </label>
+        ${renderSearch()}
+        ${renderCategoryFilters()}
+        ${renderAdvancedFilters()}
+        ${renderSortSelect()}
       </section>
 
       <section class="products-section" aria-label="Products">
@@ -1129,28 +1305,114 @@ function renderProductsPage() {
   `;
 }
 
-function renderFilterButtons() {
+function renderSearch() {
   return `
-    <span class="control-label">${t().filterLabel}</span>
-    ${["All", "Smartphones", "Laptops", "Audio", "Accessories", "Monitors", "Wearables"]
-      .map(
-        (category) => `
-          <button
-            class="filter-button ${activeCategory === category ? "is-active" : ""}"
-            type="button"
-            data-category="${category}"
-          >
-            ${t().categories[category]}
-          </button>
-        `,
-      )
-      .join("")}
+    <label class="search-control" for="searchInput">
+      <span class="control-label">${t().searchLabel}</span>
+      <input
+        id="searchInput"
+        type="search"
+        value="${escapeAttribute(searchQuery)}"
+        placeholder="${t().searchPlaceholder}"
+        autocomplete="off"
+      />
+    </label>
+  `;
+}
+
+function renderCategoryFilters() {
+  return `
+    <div class="filter-group" id="filterControls" aria-label="Filter products by category">
+      <span class="control-label">${t().filterLabel}</span>
+      ${["All", "Smartphones", "Laptops", "Audio", "Accessories", "Monitors", "Wearables"]
+        .map(
+          (category) => `
+            <button
+              class="filter-button ${activeCategory === category ? "is-active" : ""}"
+              type="button"
+              data-category="${category}"
+            >
+              ${t().categories[category]}
+            </button>
+          `,
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function renderFilterButtons() {
+  return renderCategoryFilters();
+}
+
+function renderAdvancedFilters() {
+  return `
+    <div class="advanced-filters" aria-label="Advanced product filters">
+      <span class="control-label">${t().advancedFiltersLabel}</span>
+      <label>
+        <input type="checkbox" data-filter="inStockOnly" ${activeFilters.inStockOnly ? "checked" : ""} />
+        ${t().inStockOnly}
+      </label>
+      <label>
+        <input type="checkbox" data-filter="onSaleOnly" ${activeFilters.onSaleOnly ? "checked" : ""} />
+        ${t().onSaleOnly}
+      </label>
+      <label>
+        <input type="checkbox" data-filter="ratingFourPlus" ${activeFilters.ratingFourPlus ? "checked" : ""} />
+        ${t().ratingFourPlus}
+      </label>
+      <label class="price-range-control" for="priceRangeSelect">
+        <span>${t().priceRangeLabel}</span>
+        <select id="priceRangeSelect">
+          <option value="all" ${activeFilters.priceRange === "all" ? "selected" : ""}>${t().priceAll}</option>
+          <option value="under-100" ${activeFilters.priceRange === "under-100" ? "selected" : ""}>${t().priceUnder100}</option>
+          <option value="100-500" ${activeFilters.priceRange === "100-500" ? "selected" : ""}>${t().price100To500}</option>
+          <option value="500-plus" ${activeFilters.priceRange === "500-plus" ? "selected" : ""}>${t().price500Plus}</option>
+        </select>
+      </label>
+    </div>
+  `;
+}
+
+function renderSortSelect() {
+  const sortOptions = [
+    ["default", t().sortDefault],
+    ["price-asc", t().sortLowHigh],
+    ["price-desc", t().sortHighLow],
+    ["rating-desc", t().sortRatingHighLow],
+    ["newest", t().sortNewestFirst],
+    ["discount-desc", t().sortDiscountHighLow],
+    ["name-asc", t().sortNameAZ],
+    ["name-desc", t().sortNameZA],
+    ["stock-desc", t().sortStockFirst],
+  ];
+
+  return `
+    <label class="sort-control" for="sortSelect">
+      <span class="control-label">${t().sortLabel}</span>
+      <select id="sortSelect">
+        ${sortOptions
+          .map(
+            ([value, label]) => `
+              <option value="${value}" ${activeSort === value ? "selected" : ""}>${label}</option>
+            `,
+          )
+          .join("")}
+      </select>
+    </label>
   `;
 }
 
 function renderProducts(productsToRender) {
   if (productsToRender.length === 0) {
-    return `<p class="empty-state">${t().emptyState}</p>`;
+    return `
+      <div class="empty-state">
+        <p>${t().emptyState}</p>
+        <button class="button" type="button" data-action="reset-filters">
+          ${t().resetFilters}
+        </button>
+      </div>
+    `;
   }
 
   return productsToRender
@@ -1599,6 +1861,25 @@ function handleSortChange(sortValue) {
   renderProductsPage();
 }
 
+function handleSearchChange(value) {
+  searchQuery = value;
+  openedProductId = null;
+  const productsGrid = document.getElementById("productsGrid");
+
+  if (productsGrid) {
+    productsGrid.innerHTML = renderProducts(getVisibleProducts());
+  }
+}
+
+function handleAdvancedFilterChange(filterName, value) {
+  activeFilters = {
+    ...activeFilters,
+    [filterName]: value,
+  };
+  openedProductId = null;
+  renderProductsPage();
+}
+
 function handleAddToCart(productId, button) {
   const product = getProductById(productId);
 
@@ -1676,6 +1957,10 @@ app.addEventListener("click", (event) => {
     applyPromoToProduct(productId);
   }
 
+  if (button.dataset.action === "reset-filters") {
+    resetFilters();
+  }
+
   if (button.dataset.action === "cart") {
     handleAddToCart(productId, button);
   }
@@ -1692,6 +1977,20 @@ app.addEventListener("click", (event) => {
 app.addEventListener("change", (event) => {
   if (event.target.id === "sortSelect") {
     handleSortChange(event.target.value);
+  }
+
+  if (event.target.id === "priceRangeSelect") {
+    handleAdvancedFilterChange("priceRange", event.target.value);
+  }
+
+  if (event.target.dataset.filter) {
+    handleAdvancedFilterChange(event.target.dataset.filter, event.target.checked);
+  }
+});
+
+app.addEventListener("input", (event) => {
+  if (event.target.id === "searchInput") {
+    handleSearchChange(event.target.value);
   }
 });
 
