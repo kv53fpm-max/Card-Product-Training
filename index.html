@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Card Training</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <h1>Product Card Training</h1>
+        <p>
+          A plain HTML, CSS, and JavaScript exercise for rendering product cards
+          and practicing basic UI interaction.
+        </p>
+      </div>
+
+      <div class="cart-panel" aria-label="Cart summary">
+        <span id="cartCount">Cart: 0 items</span>
+        <span id="cartTotal">Total: $0</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="products-section" aria-label="Products">
+        <div class="products-grid" id="productsGrid"></div>
+      </section>
+
+      <section class="demo-notes" aria-labelledby="demoNotesTitle">
+        <h2 id="demoNotesTitle">What this component demonstrates</h2>
+        <ul>
+          <li>Rendering product cards from a JavaScript array.</li>
+          <li>Opening and closing hidden details for each card.</li>
+          <li>Updating cart item count and total with DOM events.</li>
+          <li>Responsive CSS grid without frameworks or libraries.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
