@@ -27,6 +27,10 @@ const translations = {
     hideDetails: "Скрыть",
     addToCart: "В корзину",
     added: "Добавлено",
+    openProduct: "Открыть товар",
+    backToProducts: "Назад к товарам",
+    viewProducts: "Смотреть товары",
+    productNotFound: "Товар не найден",
     detailsTitle: "Описание",
     specsTitle: "Характеристики",
     benefitsTitle: "Преимущества",
@@ -36,7 +40,7 @@ const translations = {
       "Рендер карточек товаров из JavaScript-массива.",
       "Открытие и закрытие деталей для каждой карточки.",
       "Обновление количества товаров и суммы корзины.",
-      "Фильтр, сортировка и адаптивная сетка без библиотек.",
+      "Фильтр, сортировка и простая hash-навигация без библиотек.",
     ],
     login: "Войти",
     account: "Аккаунт",
@@ -85,6 +89,10 @@ const translations = {
     hideDetails: "Hide details",
     addToCart: "Add to cart",
     added: "Added",
+    openProduct: "Open product",
+    backToProducts: "Back to products",
+    viewProducts: "View products",
+    productNotFound: "Product not found",
     detailsTitle: "Details",
     specsTitle: "Specs",
     benefitsTitle: "Benefits",
@@ -94,7 +102,7 @@ const translations = {
       "Rendering product cards from a JavaScript array.",
       "Opening and closing hidden details for each card.",
       "Updating cart item count and total with DOM events.",
-      "Filter, sorting, and responsive CSS grid without libraries.",
+      "Filter, sorting, and simple hash navigation without libraries.",
     ],
     login: "Login",
     account: "Account",
@@ -143,6 +151,10 @@ const translations = {
     hideDetails: "Сховати",
     addToCart: "У кошик",
     added: "Додано",
+    openProduct: "Відкрити товар",
+    backToProducts: "Назад до товарів",
+    viewProducts: "Переглянути товари",
+    productNotFound: "Товар не знайдено",
     detailsTitle: "Опис",
     specsTitle: "Характеристики",
     benefitsTitle: "Переваги",
@@ -152,7 +164,7 @@ const translations = {
       "Рендер карток товарів із JavaScript-масиву.",
       "Відкриття і закриття деталей для кожної картки.",
       "Оновлення кількості товарів і суми кошика.",
-      "Фільтр, сортування й адаптивна CSS-сітка без бібліотек.",
+      "Фільтр, сортування й проста hash-навігація без бібліотек.",
     ],
     login: "Увійти",
     account: "Акаунт",
@@ -178,11 +190,8 @@ const translations = {
 const products = [
   {
     id: 1,
-    title: {
-      ru: "Игровое кресло",
-      en: "Gaming Chair",
-      ua: "Ігрове крісло",
-    },
+    image: "https://picsum.photos/seed/gaming-chair/640/420",
+    title: { ru: "Игровое кресло", en: "Gaming Chair", ua: "Ігрове крісло" },
     category: "Furniture",
     price: 189,
     oldPrice: 239,
@@ -215,6 +224,7 @@ const products = [
   },
   {
     id: 2,
+    image: "https://picsum.photos/seed/mechanical-keyboard/640/420",
     title: {
       ru: "Механическая клавиатура",
       en: "Mechanical Keyboard",
@@ -252,11 +262,8 @@ const products = [
   },
   {
     id: 3,
-    title: {
-      ru: "Настольная лампа",
-      en: "Desk Lamp",
-      ua: "Настільна лампа",
-    },
+    image: "https://picsum.photos/seed/desk-lamp/640/420",
+    title: { ru: "Настольная лампа", en: "Desk Lamp", ua: "Настільна лампа" },
     category: "Lighting",
     price: 42,
     oldPrice: 58,
@@ -289,6 +296,7 @@ const products = [
   },
   {
     id: 4,
+    image: "https://picsum.photos/seed/monitor-stand/640/420",
     title: {
       ru: "Подставка для монитора",
       en: "Monitor Stand",
@@ -324,22 +332,80 @@ const products = [
       ua: "Плоске пакування та гарантія виробника 1 рік.",
     },
   },
+  {
+    id: 5,
+    image: "https://picsum.photos/seed/headphones/640/420",
+    title: { ru: "Наушники", en: "Headphones", ua: "Навушники" },
+    category: "Accessories",
+    price: 118,
+    oldPrice: 149,
+    badge: "HOT",
+    description: {
+      ru: "Карточка аксессуара для проверки изображений и действий.",
+      en: "Accessory card for checking images and actions.",
+      ua: "Картка аксесуара для перевірки зображень і дій.",
+    },
+    details: {
+      ru: "Закрытые наушники с плотной посадкой и чистым звуком.",
+      en: "Closed-back headphones with a firm fit and clean sound.",
+      ua: "Закриті навушники зі щільною посадкою та чистим звуком.",
+    },
+    specs: {
+      ru: ["40 мм драйверы", "Съемный кабель", "Мягкие амбушюры"],
+      en: ["40 mm drivers", "Detachable cable", "Soft ear pads"],
+      ua: ["40 мм драйвери", "Знімний кабель", "М'які амбушури"],
+    },
+    benefits: {
+      ru: ["Меньше шума", "Удобно в дороге", "Легко хранить"],
+      en: ["Less noise", "Travel friendly", "Easy to store"],
+      ua: ["Менше шуму", "Зручно в дорозі", "Легко зберігати"],
+    },
+    shipping: {
+      ru: "Быстрая доставка и гарантия 12 месяцев.",
+      en: "Fast shipping with a 12-month warranty.",
+      ua: "Швидка доставка та гарантія 12 місяців.",
+    },
+  },
+  {
+    id: 6,
+    image: "https://picsum.photos/seed/office-desk/640/420",
+    title: { ru: "Рабочий стол", en: "Office Desk", ua: "Робочий стіл" },
+    category: "Furniture",
+    price: 214,
+    oldPrice: 279,
+    badge: "NEW",
+    description: {
+      ru: "Большой товар для тренировки сетки, фильтра и detail route.",
+      en: "Large product for practicing grid, filtering, and detail routing.",
+      ua: "Великий товар для тренування сітки, фільтра і detail route.",
+    },
+    details: {
+      ru: "Минималистичный стол с прочной столешницей и кабельным каналом.",
+      en: "Minimal desk with a sturdy top and cable channel.",
+      ua: "Мінімалістичний стіл із міцною стільницею та кабельним каналом.",
+    },
+    specs: {
+      ru: ["120 см ширина", "Металлическая рама", "Кабельный канал"],
+      en: ["120 cm wide", "Metal frame", "Cable channel"],
+      ua: ["120 см ширина", "Металева рама", "Кабельний канал"],
+    },
+    benefits: {
+      ru: ["Больше рабочей зоны", "Простая сборка", "Устойчивый корпус"],
+      en: ["More work area", "Simple assembly", "Stable body"],
+      ua: ["Більше робочої зони", "Просте складання", "Стійкий корпус"],
+    },
+    shipping: {
+      ru: "Доставка в плоской коробке и гарантия 18 месяцев.",
+      en: "Ships flat-packed with an 18-month warranty.",
+      ua: "Доставка у пласкій коробці та гарантія 18 місяців.",
+    },
+  },
 ];
 
+const app = document.getElementById("app");
 const siteHeader = document.getElementById("siteHeader");
-const productsGrid = document.getElementById("productsGrid");
-const filterControls = document.getElementById("filterControls");
-const sortSelect = document.getElementById("sortSelect");
-const loginModal = document.getElementById("loginModal");
-const pageTitle = document.getElementById("pageTitle");
-const pageDescription = document.getElementById("pageDescription");
-const sortLabel = document.getElementById("sortLabel");
-const sortDefaultOption = document.getElementById("sortDefaultOption");
-const sortLowHighOption = document.getElementById("sortLowHighOption");
-const sortHighLowOption = document.getElementById("sortHighLowOption");
-const demoNotesTitle = document.getElementById("demoNotesTitle");
-const demoNotesList = document.getElementById("demoNotesList");
 const siteFooter = document.getElementById("siteFooter");
+const loginModal = document.getElementById("loginModal");
 
 let cartCount = 0;
 let cartTotal = 0;
@@ -368,7 +434,7 @@ function createList(items) {
 }
 
 function getProductById(productId) {
-  return products.find((product) => product.id === productId);
+  return products.find((product) => product.id === Number(productId));
 }
 
 function getVisibleProducts() {
@@ -395,11 +461,11 @@ function getVisibleProducts() {
 function renderHeader() {
   siteHeader.innerHTML = `
     <div class="site-header__inner">
-      <a class="site-brand" href="#">${t().brand}</a>
+      <a class="site-brand" href="#/products">${t().brand}</a>
 
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="#">${t().navHome}</a>
-        <a href="#productsGrid">${t().navProducts}</a>
+        <a href="#/products">${t().navHome}</a>
+        <a href="#/products">${t().navProducts}</a>
         <a href="#demoNotesTitle">${t().navAbout}</a>
         <a href="#siteFooter">${t().navContacts}</a>
       </nav>
@@ -508,22 +574,47 @@ function renderFooter() {
   `;
 }
 
-function renderStaticText() {
-  document.documentElement.lang = currentLanguage === "ua" ? "uk" : currentLanguage;
-  pageTitle.textContent = t().pageTitle;
-  pageDescription.textContent = t().pageDescription;
-  sortLabel.textContent = t().sortLabel;
-  sortDefaultOption.textContent = t().sortDefault;
-  sortLowHighOption.textContent = t().sortLowHigh;
-  sortHighLowOption.textContent = t().sortHighLow;
-  demoNotesTitle.textContent = t().notesTitle;
-  demoNotesList.innerHTML = t()
-    .notes.map((note) => `<li>${note}</li>`)
-    .join("");
+function renderProductsPage() {
+  app.innerHTML = `
+    <section class="page-header">
+      <div>
+        <h1>${t().pageTitle}</h1>
+        <p>${t().pageDescription}</p>
+      </div>
+    </section>
+
+    <section class="content-shell">
+      <section class="controls-panel" aria-label="Product controls">
+        <div class="filter-group" id="filterControls" aria-label="Filter products by category">
+          ${renderFilterButtons()}
+        </div>
+
+        <label class="sort-control" for="sortSelect">
+          <span class="control-label">${t().sortLabel}</span>
+          <select id="sortSelect">
+            <option value="default" ${activeSort === "default" ? "selected" : ""}>${t().sortDefault}</option>
+            <option value="price-asc" ${activeSort === "price-asc" ? "selected" : ""}>${t().sortLowHigh}</option>
+            <option value="price-desc" ${activeSort === "price-desc" ? "selected" : ""}>${t().sortHighLow}</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="products-section" aria-label="Products">
+        <div class="products-grid" id="productsGrid">
+          ${renderProducts(getVisibleProducts())}
+        </div>
+      </section>
+
+      <section class="demo-notes" aria-labelledby="demoNotesTitle">
+        <h2 id="demoNotesTitle">${t().notesTitle}</h2>
+        <ul>${createList(t().notes)}</ul>
+      </section>
+    </section>
+  `;
 }
 
 function renderFilterButtons() {
-  filterControls.innerHTML = `
+  return `
     <span class="control-label">${t().filterLabel}</span>
     ${["All", "Furniture", "Accessories", "Lighting"]
       .map(
@@ -539,21 +630,14 @@ function renderFilterButtons() {
       )
       .join("")}
   `;
-
-  filterControls.querySelectorAll("[data-category]").forEach((button) => {
-    button.addEventListener("click", () => {
-      handleFilterChange(button.dataset.category);
-    });
-  });
 }
 
 function renderProducts(productsToRender) {
   if (productsToRender.length === 0) {
-    productsGrid.innerHTML = `<p class="empty-state">${t().emptyState}</p>`;
-    return;
+    return `<p class="empty-state">${t().emptyState}</p>`;
   }
 
-  productsGrid.innerHTML = productsToRender
+  return productsToRender
     .map((product) => {
       const isOpen = openedProductId === product.id;
 
@@ -562,8 +646,13 @@ function renderProducts(productsToRender) {
           class="product-card ${isOpen ? "is-open" : ""}"
           data-product-id="${product.id}"
         >
-          <div class="product-card__image" aria-hidden="true">
-            <span>${localize(product.title).charAt(0)}</span>
+          <div class="product-card__image">
+            <img
+              src="${product.image}"
+              alt="${localize(product.title)}"
+              loading="lazy"
+              onerror="this.remove()"
+            />
             <span class="product-card__badge">${product.badge}</span>
           </div>
 
@@ -585,6 +674,9 @@ function renderProducts(productsToRender) {
                 data-action="details"
               >
                 ${isOpen ? t().hideDetails : t().viewDetails}
+              </button>
+              <button class="button button--secondary" type="button" data-action="open-product">
+                ${t().openProduct}
               </button>
               <button class="button" type="button" data-action="cart">
                 ${t().addToCart}
@@ -611,9 +703,77 @@ function renderProducts(productsToRender) {
     .join("");
 }
 
-function renderVisibleProducts() {
-  renderFilterButtons();
-  renderProducts(getVisibleProducts());
+function renderProductDetailPage(productId) {
+  const product = getProductById(productId);
+
+  if (!product) {
+    app.innerHTML = `
+      <section class="content-shell">
+        <div class="not-found-state">
+          <h1>${t().productNotFound}</h1>
+          <button class="button" type="button" data-action="back-products">
+            ${t().backToProducts}
+          </button>
+        </div>
+      </section>
+    `;
+    return;
+  }
+
+  app.innerHTML = `
+    <section class="content-shell">
+      <button class="button button--secondary back-button" type="button" data-action="back-products">
+        ${t().backToProducts}
+      </button>
+
+      <article class="product-detail" data-product-id="${product.id}">
+        <div class="product-detail__image">
+          <img
+            src="${product.image}"
+            alt="${localize(product.title)}"
+            onerror="this.remove()"
+          />
+          <span class="product-card__badge">${product.badge}</span>
+        </div>
+
+        <div class="product-detail__content">
+          <p class="product-card__category">${t().categories[product.category]}</p>
+          <h1>${localize(product.title)}</h1>
+
+          <div class="product-card__price-row">
+            <span class="product-card__price">${formatPrice(product.price)}</span>
+            <span class="product-card__old-price">${formatPrice(product.oldPrice)}</span>
+          </div>
+
+          <p class="product-detail__description">${localize(product.details)}</p>
+
+          <div class="detail-block">
+            <h2>${t().specsTitle}</h2>
+            <ul>${createList(localize(product.specs))}</ul>
+          </div>
+
+          <div class="detail-block">
+            <h2>${t().benefitsTitle}</h2>
+            <ul>${createList(localize(product.benefits))}</ul>
+          </div>
+
+          <div class="detail-block">
+            <h2>${t().deliveryTitle}</h2>
+            <p>${localize(product.shipping)}</p>
+          </div>
+
+          <div class="product-detail__actions">
+            <button class="button" type="button" data-action="cart">
+              ${t().addToCart}
+            </button>
+            <button class="button button--secondary" type="button" data-action="back-products">
+              ${t().viewProducts}
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+  `;
 }
 
 function renderCart() {
@@ -629,10 +789,36 @@ function renderCart() {
 }
 
 function renderApp() {
+  document.documentElement.lang = currentLanguage === "ua" ? "uk" : currentLanguage;
   renderHeader();
-  renderStaticText();
-  renderVisibleProducts();
   renderFooter();
+
+  const hash = window.location.hash || "#/products";
+  const productMatch = hash.match(/^#\/product\/(\d+)$/);
+
+  if (productMatch) {
+    renderProductDetailPage(Number(productMatch[1]));
+    return;
+  }
+
+  renderProductsPage();
+}
+
+function handleRouteChange() {
+  if (!window.location.hash) {
+    window.location.hash = "#/products";
+    return;
+  }
+
+  renderApp();
+}
+
+function goToProduct(productId) {
+  window.location.hash = `#/product/${productId}`;
+}
+
+function goToProducts() {
+  window.location.hash = "#/products";
 }
 
 function setLanguage(language) {
@@ -712,6 +898,7 @@ function openProductCard(card) {
 }
 
 function handleToggleDetails(productId) {
+  const productsGrid = document.getElementById("productsGrid");
   const selectedCard = productsGrid.querySelector(`[data-product-id="${productId}"]`);
   const allCards = productsGrid.querySelectorAll(".product-card");
   const shouldCloseCurrentCard = openedProductId === productId;
@@ -730,17 +917,21 @@ function handleToggleDetails(productId) {
 function handleFilterChange(category) {
   activeCategory = category;
   openedProductId = null;
-  renderVisibleProducts();
+  renderProductsPage();
 }
 
 function handleSortChange(sortValue) {
   activeSort = sortValue;
   openedProductId = null;
-  renderVisibleProducts();
+  renderProductsPage();
 }
 
 function handleAddToCart(productId, button) {
   const product = getProductById(productId);
+
+  if (!product) {
+    return;
+  }
 
   cartCount += 1;
   cartTotal += product.price;
@@ -758,28 +949,41 @@ function handleAddToCart(productId, button) {
   addButtonTimers.set(productId, timerId);
 }
 
-productsGrid.addEventListener("click", (event) => {
+app.addEventListener("click", (event) => {
   const button = event.target.closest("button");
 
   if (!button) {
     return;
   }
 
-  const card = button.closest(".product-card");
-  const productId = Number(card.dataset.productId);
+  const card = button.closest("[data-product-id]");
+  const productId = card ? Number(card.dataset.productId) : null;
+
+  if (button.dataset.category) {
+    handleFilterChange(button.dataset.category);
+  }
 
   if (button.dataset.action === "details") {
     handleToggleDetails(productId);
   }
 
+  if (button.dataset.action === "open-product") {
+    goToProduct(productId);
+  }
+
   if (button.dataset.action === "cart") {
     handleAddToCart(productId, button);
   }
+
+  if (button.dataset.action === "back-products") {
+    goToProducts();
+  }
 });
 
-sortSelect.addEventListener("change", (event) => {
-  activeSort = event.target.value;
-  handleSortChange(event.target.value);
+app.addEventListener("change", (event) => {
+  if (event.target.id === "sortSelect") {
+    handleSortChange(event.target.value);
+  }
 });
 
 loginModal.addEventListener("click", (event) => {
@@ -788,4 +992,5 @@ loginModal.addEventListener("click", (event) => {
   }
 });
 
-renderApp();
+window.addEventListener("hashchange", handleRouteChange);
+window.addEventListener("DOMContentLoaded", handleRouteChange);

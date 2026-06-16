@@ -1,13 +1,10 @@
 # Product Card Training
 
-Навчальний приклад карток товарів.
-Зроблено на чистому HTML, CSS і JavaScript.
-Без фреймворків, бібліотек, Bootstrap або Tailwind.
+Training product cards built with plain HTML, CSS, and JavaScript.
+Open `index.html` in a browser.
+No frameworks, libraries, backend, Bootstrap, or Tailwind.
 
-## Як відкрити
-
-Відкрий `index.html` у браузері.
-
-Є картки товарів, відкриття деталей, корзина, фільтр і сортування.
-Додано header, footer, mock login і перемикач мов RU / EN / UA.
-Стиль: чорна-оранжевий, чіткі border і гострі кути.
+Features: product cards, details toggle, cart, filters, sorting, mock login, and RU / EN / UA language switch.
+Product images use stable placeholder URLs.
+Product detail pages use hash routes like `#/product/1`.
+Style: black and orange, sharp corners, clear borders.
