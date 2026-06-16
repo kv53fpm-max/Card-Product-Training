@@ -56,10 +56,14 @@ const products = [
 const productsGrid = document.getElementById("productsGrid");
 const cartCountElement = document.getElementById("cartCount");
 const cartTotalElement = document.getElementById("cartTotal");
+const filterButtons = document.querySelectorAll("[data-category]");
+const sortSelect = document.getElementById("sortSelect");
 
 let cartCount = 0;
 let cartTotal = 0;
 let openedProductId = null;
+let activeCategory = "All";
+let activeSort = "default";
 const addButtonTimers = new Map();
 
 function formatPrice(value) {
@@ -74,11 +78,40 @@ function getProductById(productId) {
   return products.find((product) => product.id === productId);
 }
 
+function getVisibleProducts() {
+  const filteredProducts =
+    activeCategory === "All"
+      ? [...products]
+      : products.filter((product) => product.category === activeCategory);
+
+  if (activeSort === "price-asc") {
+    return filteredProducts.sort((firstProduct, secondProduct) => {
+      return firstProduct.price - secondProduct.price;
+    });
+  }
+
+  if (activeSort === "price-desc") {
+    return filteredProducts.sort((firstProduct, secondProduct) => {
+      return secondProduct.price - firstProduct.price;
+    });
+  }
+
+  return filteredProducts;
+}
+
 function renderProducts(productsToRender) {
+  if (productsToRender.length === 0) {
+    productsGrid.innerHTML = `<p class="empty-state">No products found.</p>`;
+    return;
+  }
+
   productsGrid.innerHTML = productsToRender
     .map(
       (product) => `
-        <article class="product-card" data-product-id="${product.id}">
+        <article
+          class="product-card ${openedProductId === product.id ? "is-open" : ""}"
+          data-product-id="${product.id}"
+        >
           <div class="product-card__image" aria-hidden="true">
             <span>${product.title.charAt(0)}</span>
             <span class="product-card__badge">${product.badge}</span>
@@ -108,7 +141,10 @@ function renderProducts(productsToRender) {
               </button>
             </div>
 
-            <div class="product-card__details" data-details>
+            <div
+              class="product-card__details ${openedProductId === product.id ? "is-visible" : ""}"
+              data-details
+            >
               <h4>Details</h4>
               <p>${product.details}</p>
 
@@ -126,6 +162,19 @@ function renderProducts(productsToRender) {
       `,
     )
     .join("");
+}
+
+function renderFilterButtons() {
+  filterButtons.forEach((button) => {
+    const isActive = button.dataset.category === activeCategory;
+
+    button.classList.toggle("is-active", isActive);
+  });
+}
+
+function renderVisibleProducts() {
+  renderFilterButtons();
+  renderProducts(getVisibleProducts());
 }
 
 function renderCart() {
@@ -169,6 +218,18 @@ function handleToggleDetails(productId) {
   openedProductId = productId;
 }
 
+function handleFilterChange(category) {
+  activeCategory = category;
+  openedProductId = null;
+  renderVisibleProducts();
+}
+
+function handleSortChange(sortValue) {
+  activeSort = sortValue;
+  openedProductId = null;
+  renderVisibleProducts();
+}
+
 function handleAddToCart(productId, button) {
   const product = getProductById(productId);
 
@@ -207,5 +268,15 @@ productsGrid.addEventListener("click", (event) => {
   }
 });
 
-renderProducts(products);
+filterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    handleFilterChange(button.dataset.category);
+  });
+});
+
+sortSelect.addEventListener("change", (event) => {
+  handleSortChange(event.target.value);
+});
+
+renderVisibleProducts();
 renderCart();

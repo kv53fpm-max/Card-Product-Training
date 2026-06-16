@@ -16,13 +16,41 @@
         </p>
       </div>
 
-      <div class="cart-panel" aria-label="Cart summary">
-        <span id="cartCount">Cart: 0 items</span>
-        <span id="cartTotal">Total: $0</span>
-      </div>
     </header>
 
     <main>
+      <section class="controls-panel" aria-label="Product controls">
+        <div class="filter-group" aria-label="Filter products by category">
+          <span class="control-label">Filter:</span>
+          <button class="filter-button is-active" type="button" data-category="All">
+            All
+          </button>
+          <button class="filter-button" type="button" data-category="Furniture">
+            Furniture
+          </button>
+          <button class="filter-button" type="button" data-category="Accessories">
+            Accessories
+          </button>
+          <button class="filter-button" type="button" data-category="Lighting">
+            Lighting
+          </button>
+        </div>
+
+        <label class="sort-control" for="sortSelect">
+          <span class="control-label">Sort by:</span>
+          <select id="sortSelect">
+            <option value="default">Default</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+          </select>
+        </label>
+
+        <div class="cart-panel" aria-label="Cart summary">
+          <span id="cartCount">Cart: 0 items</span>
+          <span id="cartTotal">Total: $0</span>
+        </div>
+      </section>
+
       <section class="products-section" aria-label="Products">
         <div class="products-grid" id="productsGrid"></div>
       </section>
