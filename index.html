@@ -7,48 +7,32 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <header class="page-header">
-      <div>
-        <h1>Product Card Training</h1>
-        <p>
-          A plain HTML, CSS, and JavaScript exercise for rendering product cards
-          and practicing basic UI interaction.
-        </p>
-      </div>
+    <header class="site-header" id="siteHeader"></header>
 
-    </header>
+    <section class="page-header">
+      <div>
+        <h1 id="pageTitle">Product Card Training</h1>
+        <p id="pageDescription"></p>
+      </div>
+    </section>
 
     <main>
       <section class="controls-panel" aria-label="Product controls">
-        <div class="filter-group" aria-label="Filter products by category">
-          <span class="control-label">Filter:</span>
-          <button class="filter-button is-active" type="button" data-category="All">
-            All
-          </button>
-          <button class="filter-button" type="button" data-category="Furniture">
-            Furniture
-          </button>
-          <button class="filter-button" type="button" data-category="Accessories">
-            Accessories
-          </button>
-          <button class="filter-button" type="button" data-category="Lighting">
-            Lighting
-          </button>
+        <div
+          class="filter-group"
+          id="filterControls"
+          aria-label="Filter products by category"
+        >
         </div>
 
         <label class="sort-control" for="sortSelect">
-          <span class="control-label">Sort by:</span>
+          <span class="control-label" id="sortLabel">Sort by:</span>
           <select id="sortSelect">
-            <option value="default">Default</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
+            <option value="default" id="sortDefaultOption">Default</option>
+            <option value="price-asc" id="sortLowHighOption">Price: low to high</option>
+            <option value="price-desc" id="sortHighLowOption">Price: high to low</option>
           </select>
         </label>
-
-        <div class="cart-panel" aria-label="Cart summary">
-          <span id="cartCount">Cart: 0 items</span>
-          <span id="cartTotal">Total: $0</span>
-        </div>
       </section>
 
       <section class="products-section" aria-label="Products">
@@ -57,14 +41,12 @@
 
       <section class="demo-notes" aria-labelledby="demoNotesTitle">
         <h2 id="demoNotesTitle">What this component demonstrates</h2>
-        <ul>
-          <li>Rendering product cards from a JavaScript array.</li>
-          <li>Opening and closing hidden details for each card.</li>
-          <li>Updating cart item count and total with DOM events.</li>
-          <li>Responsive CSS grid without frameworks or libraries.</li>
-        </ul>
+        <ul id="demoNotesList"></ul>
       </section>
     </main>
+
+    <footer class="site-footer" id="siteFooter"></footer>
+    <div class="login-modal" id="loginModal"></div>
 
     <script src="script.js"></script>
   </body>

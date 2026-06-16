@@ -18,6 +18,63 @@ button:disabled {
   cursor: wait;
 }
 
+.site-header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  border-bottom: 2px solid #303030;
+  background: #0b0b0b;
+}
+
+.site-header__inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 20px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+
+.site-brand {
+  border: 2px solid #ff6b00;
+  padding: 10px 12px;
+  color: #ff8a1d;
+  font-size: 18px;
+  font-weight: 900;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.site-nav a,
+.footer-links a {
+  color: #f3f0ea;
+  font-weight: 800;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.site-nav a {
+  padding: 10px;
+}
+
+.site-nav a:hover,
+.footer-links a:hover {
+  color: #ff8a1d;
+}
+
+.site-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .page-header {
   max-width: 1180px;
   margin: 0 auto;
@@ -47,7 +104,7 @@ main {
 
 .controls-panel {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 16px;
   margin-bottom: 22px;
@@ -71,7 +128,11 @@ main {
 }
 
 .filter-button,
-.sort-control select {
+.sort-control select,
+.language-button,
+.account-button,
+.account-dropdown button,
+.login-modal input {
   min-height: 40px;
   border: 2px solid #3a3a3a;
   border-radius: 0;
@@ -88,13 +149,20 @@ main {
 }
 
 .filter-button:hover,
-.filter-button.is-active {
+.filter-button.is-active,
+.language-button:hover,
+.language-button.is-active,
+.account-button:hover,
+.account-dropdown button:hover {
   border-color: #ff6b00;
   background: #ff6b00;
   color: #101010;
 }
 
-.filter-button:active {
+.filter-button:active,
+.language-button:active,
+.account-button:active,
+.account-dropdown button:active {
   transform: translateY(2px);
 }
 
@@ -112,7 +180,11 @@ main {
 
 .sort-control select:focus,
 .filter-button:focus-visible,
-.button:focus-visible {
+.button:focus-visible,
+.language-button:focus-visible,
+.account-button:focus-visible,
+.account-dropdown button:focus-visible,
+.login-modal input:focus {
   outline: 3px solid #ff8a1d;
   outline-offset: 2px;
 }
@@ -127,6 +199,120 @@ main {
   color: #ff8a1d;
   font-weight: 800;
   text-transform: uppercase;
+}
+
+.language-switcher {
+  display: flex;
+  gap: 6px;
+}
+
+.language-button {
+  min-width: 42px;
+  padding: 0 8px;
+  cursor: pointer;
+}
+
+.account-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-button {
+  min-width: 86px;
+  padding: 0 12px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.account-name {
+  max-width: 90px;
+  color: #c9c1b7;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.account-dropdown {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  right: 0;
+  display: none;
+  min-width: 190px;
+  border: 2px solid #ff6b00;
+  background: #111111;
+}
+
+.account-dropdown.is-open {
+  display: grid;
+}
+
+.account-dropdown strong,
+.account-dropdown a,
+.account-dropdown button {
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px solid #303030;
+  background: #111111;
+  color: #f3f0ea;
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+  text-decoration: none;
+}
+
+.account-dropdown button {
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.login-modal {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.login-modal.is-open {
+  display: grid;
+}
+
+.login-modal__panel {
+  width: min(100%, 380px);
+  border: 2px solid #ff6b00;
+  background: #151515;
+  padding: 20px;
+}
+
+.login-modal h2 {
+  margin: 0 0 16px;
+  color: #ff8a1d;
+  text-transform: uppercase;
+}
+
+.login-modal label {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: #c9c1b7;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.login-modal input {
+  width: 100%;
+  padding: 0 10px;
+}
+
+.login-modal__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
 }
 
 .products-grid {
@@ -354,7 +540,59 @@ main {
   line-height: 1.6;
 }
 
+.site-footer {
+  border-top: 2px solid #303030;
+  background: #0b0b0b;
+}
+
+.site-footer__inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.site-footer h2,
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer h2 {
+  color: #ff8a1d;
+  text-transform: uppercase;
+}
+
+.site-footer p {
+  margin-top: 8px;
+  color: #c9c1b7;
+  line-height: 1.5;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.copyright {
+  grid-column: 1 / -1;
+}
+
 @media (max-width: 1020px) {
+  .site-header__inner {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .site-actions {
+    align-items: stretch;
+    justify-content: space-between;
+  }
+
   .controls-panel {
     grid-template-columns: 1fr;
     align-items: stretch;
@@ -370,10 +608,38 @@ main {
 }
 
 @media (max-width: 680px) {
+  .site-header__inner,
   .page-header,
   main {
     padding-right: 16px;
     padding-left: 16px;
+  }
+
+  .site-actions,
+  .site-nav,
+  .login-modal__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .language-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .account-area {
+    align-items: stretch;
+  }
+
+  .account-button,
+  .account-name {
+    width: 100%;
+    max-width: none;
+  }
+
+  .account-dropdown {
+    position: static;
+    margin-top: 8px;
   }
 
   .sort-control {
@@ -387,5 +653,11 @@ main {
 
   .products-grid {
     grid-template-columns: 1fr;
+  }
+
+  .site-footer__inner,
+  .footer-links {
+    display: grid;
+    justify-content: stretch;
   }
 }
