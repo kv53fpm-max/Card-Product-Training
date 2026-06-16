@@ -43,15 +43,21 @@ const translations = {
     applyPromo: "Apply promo",
     promoApplied: "Promo applied",
     finalPriceLabel: "Финальная цена",
+    checkoutPreview: "Предпросмотр заказа",
+    quantityLabel: "Количество",
+    basePriceLabel: "Базовая цена",
+    productDiscountLabel: "Скидка товара",
+    promoDiscountLabel: "Промокод",
+    noPromoLabel: "Не применен",
     discountLabel: "Скидка",
     saveLabel: "Вы экономите",
     shortDescriptionTitle: "Коротко",
-    stockLabel: "Наличие",
+    stockLabel: "В наличии",
     productNotFound: "Товар не найден",
     detailsTitle: "Описание",
     specsTitle: "Характеристики",
     benefitsTitle: "Преимущества",
-    deliveryTitle: "Доставка и гарантия",
+    deliveryTitle: "Доставка",
     warrantyTitle: "Гарантия",
     notesTitle: "Что демонстрирует этот компонент",
     notes: [
@@ -123,15 +129,21 @@ const translations = {
     applyPromo: "Apply promo",
     promoApplied: "Promo applied",
     finalPriceLabel: "Final price",
+    checkoutPreview: "Checkout preview",
+    quantityLabel: "Quantity",
+    basePriceLabel: "Base price",
+    productDiscountLabel: "Product discount",
+    promoDiscountLabel: "Promo code",
+    noPromoLabel: "Not applied",
     discountLabel: "Discount",
     saveLabel: "You save",
     shortDescriptionTitle: "Short description",
-    stockLabel: "Stock",
+    stockLabel: "In stock",
     productNotFound: "Product not found",
     detailsTitle: "Details",
     specsTitle: "Specs",
     benefitsTitle: "Benefits",
-    deliveryTitle: "Delivery and warranty",
+    deliveryTitle: "Delivery",
     warrantyTitle: "Warranty",
     notesTitle: "What this component demonstrates",
     notes: [
@@ -203,15 +215,21 @@ const translations = {
     applyPromo: "Apply promo",
     promoApplied: "Promo applied",
     finalPriceLabel: "Фінальна ціна",
+    checkoutPreview: "Попередній перегляд замовлення",
+    quantityLabel: "Кількість",
+    basePriceLabel: "Базова ціна",
+    productDiscountLabel: "Знижка товару",
+    promoDiscountLabel: "Промокод",
+    noPromoLabel: "Не застосовано",
     discountLabel: "Знижка",
     saveLabel: "Ви заощаджуєте",
     shortDescriptionTitle: "Коротко",
-    stockLabel: "Наявність",
+    stockLabel: "В наявності",
     productNotFound: "Товар не знайдено",
     detailsTitle: "Опис",
     specsTitle: "Характеристики",
     benefitsTitle: "Переваги",
-    deliveryTitle: "Доставка і гарантія",
+    deliveryTitle: "Доставка",
     warrantyTitle: "Гарантія",
     notesTitle: "Що демонструє цей компонент",
     notes: [
@@ -460,6 +478,7 @@ const app = document.getElementById("app");
 const siteHeader = document.getElementById("siteHeader");
 const siteFooter = document.getElementById("siteFooter");
 const loginModal = document.getElementById("loginModal");
+const checkoutModal = document.getElementById("checkoutModal");
 const PROMO_CODE = "FIRST25";
 const PROMO_DISCOUNT = 0.25;
 const PROMO_DURATION = 5 * 60 * 60 * 1000;
@@ -1142,6 +1161,8 @@ function goToProducts() {
 
 function setLanguage(language) {
   const shouldRestoreLoginModal = loginModal.classList.contains("is-open");
+  const checkoutProduct = checkoutModal.querySelector("[data-checkout-product-id]");
+  const checkoutProductId = checkoutProduct ? Number(checkoutProduct.dataset.checkoutProductId) : null;
 
   currentLanguage = language;
   isAccountMenuOpen = false;
@@ -1149,6 +1170,10 @@ function setLanguage(language) {
 
   if (shouldRestoreLoginModal) {
     openLoginModal();
+  }
+
+  if (checkoutProductId) {
+    renderCheckoutPreview(checkoutProductId);
   }
 }
 
@@ -1181,6 +1206,67 @@ function openLoginModal() {
 function closeLoginModal() {
   loginModal.classList.remove("is-open");
   loginModal.innerHTML = "";
+}
+
+function renderCheckoutPreview(productId) {
+  const product = getProductById(productId);
+
+  if (!product) {
+    return;
+  }
+
+  const isPromoApplied = appliedPromoProducts.has(Number(productId));
+  const productSavings = product.oldPrice - product.price;
+  const promoSavings = isPromoApplied ? product.price - getPromoPrice(product) : 0;
+  const finalPrice = isPromoApplied ? getPromoPrice(product) : product.price;
+
+  checkoutModal.innerHTML = `
+    <div
+      class="checkout-modal__panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="checkoutModalTitle"
+      data-checkout-product-id="${product.id}"
+    >
+      <h2 id="checkoutModalTitle">${t().checkoutPreview}</h2>
+      <h3>${localize(product.title)}</h3>
+
+      <dl class="checkout-summary">
+        <div>
+          <dt>${t().quantityLabel}</dt>
+          <dd>1</dd>
+        </div>
+        <div>
+          <dt>${t().basePriceLabel}</dt>
+          <dd>${formatPrice(product.oldPrice)}</dd>
+        </div>
+        <div>
+          <dt>${t().productDiscountLabel}</dt>
+          <dd>${formatPrice(productSavings)}</dd>
+        </div>
+        <div>
+          <dt>${t().promoDiscountLabel}</dt>
+          <dd>${isPromoApplied ? `${PROMO_CODE} - ${formatPrice(promoSavings)}` : t().noPromoLabel}</dd>
+        </div>
+        <div>
+          <dt>${t().finalPriceLabel}</dt>
+          <dd>${formatPrice(finalPrice)}</dd>
+        </div>
+      </dl>
+
+      <button class="button button--secondary" type="button" id="closeCheckoutButton">
+        ${t().close}
+      </button>
+    </div>
+  `;
+
+  checkoutModal.classList.add("is-open");
+  document.getElementById("closeCheckoutButton").addEventListener("click", closeCheckoutPreview);
+}
+
+function closeCheckoutPreview() {
+  checkoutModal.classList.remove("is-open");
+  checkoutModal.innerHTML = "";
 }
 
 function handleMockLogin() {
@@ -1323,7 +1409,7 @@ app.addEventListener("click", (event) => {
   }
 
   if (button.dataset.action === "buy-now") {
-    handleAddToCart(productId, button);
+    renderCheckoutPreview(productId);
   }
 
   if (button.dataset.action === "back-products") {
@@ -1340,6 +1426,12 @@ app.addEventListener("change", (event) => {
 loginModal.addEventListener("click", (event) => {
   if (event.target === loginModal) {
     closeLoginModal();
+  }
+});
+
+checkoutModal.addEventListener("click", (event) => {
+  if (event.target === checkoutModal) {
+    closeCheckoutPreview();
   }
 });
 
