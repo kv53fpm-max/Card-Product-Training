@@ -7,7 +7,7 @@ body {
   min-height: 100vh;
   background: #0f0f0f;
   color: #f3f0ea;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Rajdhani", Arial, sans-serif;
 }
 
 button {
@@ -24,6 +24,14 @@ button:disabled {
   top: 0;
   border-bottom: 2px solid #303030;
   background: #0b0b0b;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.site-header.is-scrolled {
+  border-bottom-color: #ff6b00;
+  background: #111111;
 }
 
 .site-header__inner {
@@ -34,6 +42,12 @@ button:disabled {
   max-width: 1180px;
   margin: 0 auto;
   padding: 14px 24px;
+  transition: padding 160ms ease;
+}
+
+.site-header.is-scrolled .site-header__inner {
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 
 .site-brand {
@@ -61,11 +75,14 @@ button:disabled {
 }
 
 .site-nav a {
-  padding: 10px;
+  border: 2px solid transparent;
+  padding: 9px 10px;
 }
 
 .site-nav a:hover,
+.site-nav a.is-active,
 .footer-links a:hover {
+  border-color: #ff6b00;
   color: #ff8a1d;
 }
 
@@ -102,6 +119,35 @@ button:disabled {
 
 .content-shell {
   padding: 28px 24px 48px;
+}
+
+.home-page .promo-banner {
+  margin: 0 0 24px;
+}
+
+.home-cta {
+  width: auto;
+  margin-top: 22px;
+  padding: 0 18px;
+}
+
+.cart-page {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  border: 2px solid #303030;
+  background: #171717;
+  padding: 24px;
+}
+
+.cart-page h1,
+.cart-page p {
+  margin: 0;
+}
+
+.cart-page h1 {
+  color: #ff8a1d;
+  text-transform: uppercase;
 }
 
 .controls-panel {
@@ -201,6 +247,22 @@ button:disabled {
   color: #ff8a1d;
   font-weight: 800;
   text-transform: uppercase;
+}
+
+.cart-link {
+  border-radius: 0;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.cart-link:hover {
+  background: #ff6b00;
+  color: #101010;
+}
+
+.cart-link:active {
+  transform: translateY(2px);
 }
 
 .promo-banner {

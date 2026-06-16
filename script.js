@@ -3,9 +3,16 @@ const translations = {
     brand: "Orange Store",
     navHome: "Главная",
     navProducts: "Товары",
+    navCart: "Корзина",
     navAbout: "О проекте",
     navContacts: "Контакты",
     pageTitle: "Product Card Training",
+    homeTitle: "Orange Store",
+    homeDescription:
+      "Учебный ecommerce-интерфейс с карточками товаров, промокодом, корзиной и страницей товара.",
+    homeCta: "Перейти к товарам",
+    cartTitle: "Корзина",
+    cartEmpty: "Корзина пока пуста.",
     pageDescription:
       "Учебная страница на чистом HTML, CSS и JavaScript для тренировки карточек товаров, фильтров и простых состояний интерфейса.",
     filterLabel: "Фильтр:",
@@ -89,9 +96,16 @@ const translations = {
     brand: "Orange Store",
     navHome: "Home",
     navProducts: "Products",
+    navCart: "Cart",
     navAbout: "About",
     navContacts: "Contacts",
     pageTitle: "Product Card Training",
+    homeTitle: "Orange Store",
+    homeDescription:
+      "A training ecommerce interface with product cards, promo code, cart, and product detail pages.",
+    homeCta: "View products",
+    cartTitle: "Cart",
+    cartEmpty: "Your cart is empty.",
     pageDescription:
       "A plain HTML, CSS, and JavaScript training page for product cards, filters, and simple UI states.",
     filterLabel: "Filter:",
@@ -175,9 +189,16 @@ const translations = {
     brand: "Orange Store",
     navHome: "Головна",
     navProducts: "Товари",
+    navCart: "Кошик",
     navAbout: "Про проєкт",
     navContacts: "Контакти",
     pageTitle: "Product Card Training",
+    homeTitle: "Orange Store",
+    homeDescription:
+      "Навчальний ecommerce-інтерфейс з картками товарів, промокодом, кошиком і сторінкою товару.",
+    homeCta: "Перейти до товарів",
+    cartTitle: "Кошик",
+    cartEmpty: "Кошик поки порожній.",
     pageDescription:
       "Навчальна сторінка на чистих HTML, CSS і JavaScript для тренування карток товарів, фільтрів і простих станів інтерфейсу.",
     filterLabel: "Фільтр:",
@@ -750,20 +771,20 @@ function getVisibleProducts() {
 function renderHeader() {
   siteHeader.innerHTML = `
     <div class="site-header__inner">
-      <a class="site-brand" href="#/products">${t().brand}</a>
+      <a class="site-brand" href="#/home" data-route="#/home">${t().brand}</a>
 
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="#/products">${t().navHome}</a>
-        <a href="#/products">${t().navProducts}</a>
-        <a href="#demoNotesTitle">${t().navAbout}</a>
-        <a href="#siteFooter">${t().navContacts}</a>
+        <a href="#/home" data-nav-route="#/home">${t().navHome}</a>
+        <a href="#/products" data-nav-route="#/products">${t().navProducts}</a>
+        <a href="#/cart" data-nav-route="#/cart">${t().navCart}</a>
+        <a href="#/about" data-nav-route="#/about">${t().navAbout}</a>
       </nav>
 
       <div class="site-actions">
-        <div class="cart-panel" aria-label="Cart summary">
+        <button class="cart-panel cart-link" type="button" data-route="#/cart" aria-label="Cart summary">
           <span id="cartCountText"></span>
           <span id="cartTotalText"></span>
-        </div>
+        </button>
 
         <div class="language-switcher" aria-label="Language switcher">
           ${renderLanguageSwitcher()}
@@ -782,6 +803,7 @@ function renderHeader() {
 
   renderAccountState();
   renderCart();
+  setActiveNavigation();
 }
 
 function renderLanguageSwitcher() {
@@ -860,6 +882,50 @@ function renderFooter() {
 
       <p class="copyright">${t().copyright}</p>
     </div>
+  `;
+}
+
+function renderHomePage() {
+  app.innerHTML = `
+    <section class="page-header home-page">
+      ${renderPromoBanner()}
+      <div>
+        <h1>${t().homeTitle}</h1>
+        <p>${t().homeDescription}</p>
+        <button class="button home-cta" type="button" data-route="#/products">
+          ${t().homeCta}
+        </button>
+      </div>
+    </section>
+  `;
+}
+
+function renderCartPage() {
+  app.innerHTML = `
+    <section class="content-shell">
+      <div class="cart-page">
+        <h1>${t().cartTitle}</h1>
+        <p>${cartCount > 0 ? `${t().cartLabel}: ${cartCount} ${t().itemsLabel}` : t().cartEmpty}</p>
+        <p>${t().totalLabel}: ${formatPrice(cartTotal)}</p>
+        <button class="button" type="button" data-route="#/products">
+          ${t().viewProducts}
+        </button>
+      </div>
+    </section>
+  `;
+}
+
+function renderAboutPage() {
+  app.innerHTML = `
+    <section class="content-shell">
+      <div class="cart-page">
+        <h1>${t().navAbout}</h1>
+        <p>${t().footerDescription}</p>
+        <button class="button" type="button" data-route="#/products">
+          ${t().viewProducts}
+        </button>
+      </div>
+    </section>
   `;
 }
 
@@ -1131,7 +1197,7 @@ function renderApp() {
   renderHeader();
   renderFooter();
 
-  const hash = window.location.hash || "#/products";
+  const hash = window.location.hash || "#/home";
   const productMatch = hash.match(/^#\/product\/(\d+)$/);
 
   if (productMatch) {
@@ -1139,24 +1205,60 @@ function renderApp() {
     return;
   }
 
+  if (hash === "#/home") {
+    renderHomePage();
+    setActiveNavigation();
+    return;
+  }
+
+  if (hash === "#/cart") {
+    renderCartPage();
+    setActiveNavigation();
+    return;
+  }
+
+  if (hash === "#/about") {
+    renderAboutPage();
+    setActiveNavigation();
+    return;
+  }
+
   renderProductsPage();
+  setActiveNavigation();
 }
 
 function handleRouteChange() {
   if (!window.location.hash) {
-    window.location.hash = "#/products";
+    window.location.hash = "#/home";
     return;
   }
 
   renderApp();
 }
 
+function goToRoute(route) {
+  window.location.hash = route;
+}
+
 function goToProduct(productId) {
-  window.location.hash = `#/product/${productId}`;
+  goToRoute(`#/product/${productId}`);
 }
 
 function goToProducts() {
-  window.location.hash = "#/products";
+  goToRoute("#/products");
+}
+
+function setActiveNavigation() {
+  const hash = window.location.hash || "#/home";
+  const activeRoute = hash.startsWith("#/product/") ? "#/products" : hash;
+
+  siteHeader.querySelectorAll("[data-nav-route]").forEach((link) => {
+    link.classList.toggle("is-active", link.dataset.navRoute === activeRoute);
+  });
+}
+
+function handleHeaderScroll() {
+  siteHeader.classList.toggle("is-scrolled", window.scrollY > 10);
 }
 
 function setLanguage(language) {
@@ -1370,6 +1472,10 @@ app.addEventListener("click", (event) => {
   const card = button.closest("[data-product-id]");
   const productId = card ? Number(card.dataset.productId) : null;
 
+  if (button.dataset.route) {
+    goToRoute(button.dataset.route);
+  }
+
   if (button.dataset.category) {
     handleFilterChange(button.dataset.category);
   }
@@ -1437,5 +1543,7 @@ checkoutModal.addEventListener("click", (event) => {
 
 initFirstVisitPromo();
 window.setInterval(renderPromoCountdown, 1000);
+window.addEventListener("scroll", handleHeaderScroll);
 window.addEventListener("hashchange", handleRouteChange);
 window.addEventListener("DOMContentLoaded", handleRouteChange);
+handleHeaderScroll();
