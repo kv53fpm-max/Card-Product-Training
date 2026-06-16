@@ -7,4 +7,4 @@ No frameworks, libraries, backend, Bootstrap, or Tailwind.
 Features: electronics products, detail pages, gallery, cart, filters, sorting, mock login, FIRST25 promo, and RU / EN / UA language switch.
 Product images use stable placeholder URLs.
 Product detail pages use hash routes like `#/product/1`.
-Style: black and orange, sharp corners, clear borders.
+Style: cream and green ecommerce UI with sharp corners and clear borders.

@@ -314,6 +314,16 @@ Object.assign(translations.ru, {
   sortNameAZ: "Название: A-Z",
   sortNameZA: "Название: Z-A",
   sortStockFirst: "Сначала в наличии",
+  fastDelivery: "Быстрая доставка",
+  warrantyIncluded: "Гарантия включена",
+  firstOrderPromo: "Промо для первого заказа",
+  featuredProducts: "Популярные товары",
+  browseCategories: "Категории",
+  quantityLabel: "Количество",
+  removeItem: "Удалить",
+  clearCart: "Очистить корзину",
+  cartSummary: "Итого в корзине",
+  checkoutCart: "Предпросмотр заказа",
 });
 
 Object.assign(translations.en, {
@@ -335,6 +345,16 @@ Object.assign(translations.en, {
   sortNameAZ: "Name: A to Z",
   sortNameZA: "Name: Z to A",
   sortStockFirst: "In stock first",
+  fastDelivery: "Fast delivery",
+  warrantyIncluded: "Warranty included",
+  firstOrderPromo: "First order promo",
+  featuredProducts: "Featured products",
+  browseCategories: "Browse categories",
+  quantityLabel: "Quantity",
+  removeItem: "Remove",
+  clearCart: "Clear cart",
+  cartSummary: "Cart summary",
+  checkoutCart: "Checkout preview",
 });
 
 Object.assign(translations.ua, {
@@ -356,6 +376,16 @@ Object.assign(translations.ua, {
   sortNameAZ: "Назва: A-Z",
   sortNameZA: "Назва: Z-A",
   sortStockFirst: "Спочатку в наявності",
+  fastDelivery: "Швидка доставка",
+  warrantyIncluded: "Гарантія включена",
+  firstOrderPromo: "Промо для першого замовлення",
+  featuredProducts: "Популярні товари",
+  browseCategories: "Категорії",
+  quantityLabel: "Кількість",
+  removeItem: "Видалити",
+  clearCart: "Очистити кошик",
+  cartSummary: "Підсумок кошика",
+  checkoutCart: "Перегляд замовлення",
 });
 
 const products = [];
@@ -373,6 +403,7 @@ const PROMO_BANNER_CLOSED_KEY = "cardProductTrainingPromoBannerClosed";
 
 let cartCount = 0;
 let cartTotal = 0;
+const cartItems = new Map();
 let openedProductId = null;
 let activeCategory = "All";
 let activeSort = "default";
@@ -815,6 +846,26 @@ function getProductById(productId) {
   return products.find((product) => product.id === Number(productId));
 }
 
+function getCartItemPrice(productId) {
+  const product = getProductById(productId);
+
+  if (!product) {
+    return 0;
+  }
+
+  return appliedPromoProducts.has(Number(productId)) ? getPromoPrice(product) : product.price;
+}
+
+function updateCartTotals() {
+  cartCount = 0;
+  cartTotal = 0;
+
+  cartItems.forEach((quantity, productId) => {
+    cartCount += quantity;
+    cartTotal += getCartItemPrice(productId) * quantity;
+  });
+}
+
 function getProductDiscount(product) {
   return Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
 }
@@ -936,6 +987,8 @@ function applyPromoToProduct(productId) {
   }
 
   appliedPromoProducts.add(Number(productId));
+  updateCartTotals();
+  renderCart();
   renderProductDetailPage(productId);
 }
 
@@ -1229,30 +1282,115 @@ function renderFooter() {
 }
 
 function renderHomePage() {
+  const featuredProducts = products.slice(0, 4);
+  const categories = ["Smartphones", "Laptops", "Audio", "Accessories", "Monitors", "Wearables"];
+
   app.innerHTML = `
-    <section class="page-header home-page">
+    <section class="home-page">
       ${renderPromoBanner()}
-      <div>
-        <h1>${t().homeTitle}</h1>
-        <p>${t().homeDescription}</p>
-        <button class="button home-cta" type="button" data-route="#/products">
-          ${t().homeCta}
-        </button>
+      <div class="home-hero">
+        <div>
+          <h1>${t().homeTitle}</h1>
+          <p>${t().homeDescription}</p>
+          <button class="button home-cta" type="button" data-route="#/products">
+            ${t().homeCta}
+          </button>
+        </div>
       </div>
+
+      <section class="home-benefits" aria-label="Store benefits">
+        <div>${t().fastDelivery}</div>
+        <div>${t().warrantyIncluded}</div>
+        <div>${t().firstOrderPromo}</div>
+      </section>
+
+      <section class="home-section">
+        <h2>${t().featuredProducts}</h2>
+        <div class="products-grid">
+          ${renderProducts(featuredProducts)}
+        </div>
+      </section>
+
+      <section class="home-section">
+        <h2>${t().browseCategories}</h2>
+        <div class="category-grid">
+          ${categories
+            .map(
+              (category) => `
+                <button class="category-tile" type="button" data-category-route="${category}">
+                  ${t().categories[category]}
+                </button>
+              `,
+            )
+            .join("")}
+        </div>
+      </section>
     </section>
   `;
 }
 
 function renderCartPage() {
+  updateCartTotals();
+  const items = Array.from(cartItems.entries())
+    .map(([productId, quantity]) => ({
+      product: getProductById(productId),
+      quantity,
+      itemPrice: getCartItemPrice(productId),
+    }))
+    .filter((item) => item.product);
+
   app.innerHTML = `
     <section class="content-shell">
       <div class="cart-page">
         <h1>${t().cartTitle}</h1>
-        <p>${cartCount > 0 ? `${t().cartLabel}: ${cartCount} ${t().itemsLabel}` : t().cartEmpty}</p>
-        <p>${t().totalLabel}: ${formatPrice(cartTotal)}</p>
-        <button class="button" type="button" data-route="#/products">
-          ${t().viewProducts}
-        </button>
+        ${
+          items.length
+            ? `
+              <div class="cart-layout">
+                <div class="cart-items">
+                  ${items
+                    .map(
+                      ({ product, quantity, itemPrice }) => `
+                        <article class="cart-item" data-product-id="${product.id}">
+                          <img src="${product.images[0]}" alt="${localize(product.title)}" onerror="this.remove()" />
+                          <div>
+                            <h2>${localize(product.title)}</h2>
+                            <p>${product.brand}</p>
+                            <p>${formatPrice(itemPrice)} x ${quantity}</p>
+                          </div>
+                          <div class="quantity-controls">
+                            <button type="button" data-action="decrease-cart">-</button>
+                            <span>${quantity}</span>
+                            <button type="button" data-action="increase-cart">+</button>
+                          </div>
+                          <button class="button button--secondary" type="button" data-action="remove-cart">
+                            ${t().removeItem}
+                          </button>
+                        </article>
+                      `,
+                    )
+                    .join("")}
+                </div>
+                <aside class="cart-summary">
+                  <h2>${t().cartSummary}</h2>
+                  <p>${t().cartLabel}: ${cartCount} ${t().itemsLabel}</p>
+                  <p>${t().totalLabel}: ${formatPrice(cartTotal)}</p>
+                  <button class="button" type="button" data-action="checkout-cart">
+                    ${t().checkoutCart}
+                  </button>
+                  <button class="button button--secondary" type="button" data-action="clear-cart">
+                    ${t().clearCart}
+                  </button>
+                </aside>
+              </div>
+            `
+            : `
+              <p>${t().cartEmpty}</p>
+              <button class="button" type="button" data-route="#/products">
+                ${t().viewProducts}
+              </button>
+            `
+        }
       </div>
     </section>
   `;
@@ -1609,6 +1747,8 @@ function renderProductDetailPage(productId) {
 }
 
 function renderCart() {
+  updateCartTotals();
+
   const cartCountText = document.getElementById("cartCountText");
   const cartTotalText = document.getElementById("cartTotalText");
 
@@ -1794,6 +1934,48 @@ function renderCheckoutPreview(productId) {
   document.getElementById("closeCheckoutButton").addEventListener("click", closeCheckoutPreview);
 }
 
+function renderCartCheckoutPreview() {
+  updateCartTotals();
+
+  if (!cartCount) {
+    return;
+  }
+
+  checkoutModal.innerHTML = `
+    <div class="checkout-modal__panel" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+      <h2 id="checkoutModalTitle">${t().checkoutCart}</h2>
+      <dl class="checkout-summary">
+        ${Array.from(cartItems.entries())
+          .map(([productId, quantity]) => {
+            const product = getProductById(productId);
+
+            if (!product) {
+              return "";
+            }
+
+            return `
+              <div>
+                <dt>${localize(product.title)} x ${quantity}</dt>
+                <dd>${formatPrice(getCartItemPrice(productId) * quantity)}</dd>
+              </div>
+            `;
+          })
+          .join("")}
+        <div>
+          <dt>${t().finalPriceLabel}</dt>
+          <dd>${formatPrice(cartTotal)}</dd>
+        </div>
+      </dl>
+      <button class="button button--secondary" type="button" id="closeCheckoutButton">
+        ${t().close}
+      </button>
+    </div>
+  `;
+
+  checkoutModal.classList.add("is-open");
+  document.getElementById("closeCheckoutButton").addEventListener("click", closeCheckoutPreview);
+}
+
 function closeCheckoutPreview() {
   checkoutModal.classList.remove("is-open");
   checkoutModal.innerHTML = "";
@@ -1887,12 +2069,8 @@ function handleAddToCart(productId, button) {
     return;
   }
 
-  cartCount += 1;
-  const itemPrice = appliedPromoProducts.has(Number(productId))
-    ? getPromoPrice(product)
-    : product.price;
-
-  cartTotal += itemPrice;
+  cartItems.set(Number(productId), (cartItems.get(Number(productId)) || 0) + 1);
+  updateCartTotals();
   renderCart();
 
   const restoreText = button.dataset.action === "buy-now" ? t().buyNow : t().addToCart;
@@ -1909,6 +2087,34 @@ function handleAddToCart(productId, button) {
   addButtonTimers.set(productId, timerId);
 }
 
+function changeCartQuantity(productId, change) {
+  const nextQuantity = (cartItems.get(Number(productId)) || 0) + change;
+
+  if (nextQuantity <= 0) {
+    cartItems.delete(Number(productId));
+  } else {
+    cartItems.set(Number(productId), nextQuantity);
+  }
+
+  updateCartTotals();
+  renderCart();
+  renderCartPage();
+}
+
+function removeCartItem(productId) {
+  cartItems.delete(Number(productId));
+  updateCartTotals();
+  renderCart();
+  renderCartPage();
+}
+
+function clearCart() {
+  cartItems.clear();
+  updateCartTotals();
+  renderCart();
+  renderCartPage();
+}
+
 app.addEventListener("click", (event) => {
   const button = event.target.closest("button");
 
@@ -1921,6 +2127,11 @@ app.addEventListener("click", (event) => {
 
   if (button.dataset.route) {
     goToRoute(button.dataset.route);
+  }
+
+  if (button.dataset.categoryRoute) {
+    activeCategory = button.dataset.categoryRoute;
+    goToRoute("#/products");
   }
 
   if (button.dataset.category) {
@@ -1963,6 +2174,26 @@ app.addEventListener("click", (event) => {
 
   if (button.dataset.action === "cart") {
     handleAddToCart(productId, button);
+  }
+
+  if (button.dataset.action === "increase-cart") {
+    changeCartQuantity(productId, 1);
+  }
+
+  if (button.dataset.action === "decrease-cart") {
+    changeCartQuantity(productId, -1);
+  }
+
+  if (button.dataset.action === "remove-cart") {
+    removeCartItem(productId);
+  }
+
+  if (button.dataset.action === "clear-cart") {
+    clearCart();
+  }
+
+  if (button.dataset.action === "checkout-cart") {
+    renderCartCheckoutPreview();
   }
 
   if (button.dataset.action === "buy-now") {
