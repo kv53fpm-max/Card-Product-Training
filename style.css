@@ -203,6 +203,51 @@ button:disabled {
   text-transform: uppercase;
 }
 
+.promo-banner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  max-width: 1180px;
+  margin: 24px auto 0;
+  padding: 16px;
+  border: 2px solid #ff6b00;
+  background: #151515;
+}
+
+.promo-banner strong,
+.promo-detail h2 {
+  color: #ff8a1d;
+  text-transform: uppercase;
+}
+
+.promo-banner p,
+.promo-banner span,
+.promo-detail p {
+  margin: 6px 0 0;
+  color: #d9d2c8;
+  line-height: 1.45;
+}
+
+.promo-banner code {
+  border: 2px solid #303030;
+  background: #0f0f0f;
+  color: #ff8a1d;
+  padding: 3px 6px;
+  font-weight: 900;
+}
+
+.promo-banner__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.promo-banner.is-expired,
+.promo-detail.is-expired {
+  border-color: #565656;
+}
+
 .language-switcher {
   display: flex;
   gap: 6px;
@@ -642,6 +687,22 @@ button:disabled {
   text-transform: uppercase;
 }
 
+.promo-detail {
+  margin-top: 18px;
+  padding: 16px;
+  border: 2px solid #ff6b00;
+  background: #101010;
+}
+
+.promo-detail h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.promo-detail .button {
+  margin-top: 14px;
+}
+
 .detail-block {
   margin-top: 18px;
   padding-top: 16px;
@@ -765,6 +826,8 @@ button:disabled {
 
   .site-actions,
   .site-nav,
+  .promo-banner,
+  .promo-banner__actions,
   .login-modal__actions {
     display: grid;
     grid-template-columns: 1fr;

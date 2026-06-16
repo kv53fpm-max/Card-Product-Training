@@ -31,6 +31,18 @@ const translations = {
     backToProducts: "Назад к товарам",
     viewProducts: "Смотреть товары",
     buyNow: "Купить сейчас",
+    promoTitle: "Скидка 25% при первом визите",
+    promoText: "Используйте промокод FIRST25 в течение 5 часов.",
+    promoCodeLabel: "Промокод",
+    promoCountdownLabel: "Осталось",
+    copyCode: "Копировать код",
+    codeCopied: "Скопировано",
+    promoExpired: "Promo code expired",
+    promoActive: "Promo code FIRST25 is active",
+    promoExtraDiscount: "Extra 25% discount",
+    applyPromo: "Apply promo",
+    promoApplied: "Promo applied",
+    finalPriceLabel: "Финальная цена",
     discountLabel: "Скидка",
     saveLabel: "Вы экономите",
     shortDescriptionTitle: "Коротко",
@@ -99,6 +111,18 @@ const translations = {
     backToProducts: "Back to products",
     viewProducts: "View products",
     buyNow: "Buy now",
+    promoTitle: "25% off on your first visit",
+    promoText: "Use promo code FIRST25 within 5 hours.",
+    promoCodeLabel: "Promo code",
+    promoCountdownLabel: "Time left",
+    copyCode: "Copy code",
+    codeCopied: "Copied",
+    promoExpired: "Promo code expired",
+    promoActive: "Promo code FIRST25 is active",
+    promoExtraDiscount: "Extra 25% discount",
+    applyPromo: "Apply promo",
+    promoApplied: "Promo applied",
+    finalPriceLabel: "Final price",
     discountLabel: "Discount",
     saveLabel: "You save",
     shortDescriptionTitle: "Short description",
@@ -167,6 +191,18 @@ const translations = {
     backToProducts: "Назад до товарів",
     viewProducts: "Переглянути товари",
     buyNow: "Купити зараз",
+    promoTitle: "Знижка 25% під час першого візиту",
+    promoText: "Використайте промокод FIRST25 протягом 5 годин.",
+    promoCodeLabel: "Промокод",
+    promoCountdownLabel: "Залишилось",
+    copyCode: "Копіювати код",
+    codeCopied: "Скопійовано",
+    promoExpired: "Promo code expired",
+    promoActive: "Promo code FIRST25 is active",
+    promoExtraDiscount: "Extra 25% discount",
+    applyPromo: "Apply promo",
+    promoApplied: "Promo applied",
+    finalPriceLabel: "Фінальна ціна",
     discountLabel: "Знижка",
     saveLabel: "Ви заощаджуєте",
     shortDescriptionTitle: "Коротко",
@@ -424,6 +460,11 @@ const app = document.getElementById("app");
 const siteHeader = document.getElementById("siteHeader");
 const siteFooter = document.getElementById("siteFooter");
 const loginModal = document.getElementById("loginModal");
+const PROMO_CODE = "FIRST25";
+const PROMO_DISCOUNT = 0.25;
+const PROMO_DURATION = 5 * 60 * 60 * 1000;
+const PROMO_EXPIRES_KEY = "cardProductTrainingPromoExpiresAt";
+const PROMO_BANNER_CLOSED_KEY = "cardProductTrainingPromoBannerClosed";
 
 let cartCount = 0;
 let cartTotal = 0;
@@ -433,7 +474,15 @@ let activeSort = "default";
 let currentLanguage = "ru";
 let isLoggedIn = false;
 let isAccountMenuOpen = false;
+let promoWasActive = false;
+let promoState = {
+  expiresAt: null,
+  isActive: false,
+  isExpired: false,
+};
+let promoBannerClosed = false;
 const activeProductImages = new Map();
+const appliedPromoProducts = new Set();
 const addButtonTimers = new Map();
 
 const productGallerySeeds = {
@@ -465,11 +514,20 @@ function t() {
 }
 
 function formatPrice(value) {
-  return `$${value}`;
+  return `$${Math.round(value)}`;
 }
 
 function localize(value) {
   return value[currentLanguage] || value.en;
+}
+
+function formatCountdown(milliseconds) {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+
+  return `${hours}:${minutes}:${seconds}`;
 }
 
 function createList(items) {
@@ -482,6 +540,126 @@ function getProductById(productId) {
 
 function getProductDiscount(product) {
   return Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+}
+
+function getPromoPrice(product) {
+  return product.price * (1 - PROMO_DISCOUNT);
+}
+
+function initFirstVisitPromo() {
+  let expiresAt = Number(localStorage.getItem(PROMO_EXPIRES_KEY));
+
+  if (!expiresAt) {
+    expiresAt = Date.now() + PROMO_DURATION;
+    localStorage.setItem(PROMO_EXPIRES_KEY, String(expiresAt));
+  }
+
+  promoBannerClosed = localStorage.getItem(PROMO_BANNER_CLOSED_KEY) === "true";
+  promoState = getPromoState();
+  promoWasActive = promoState.isActive;
+}
+
+function getPromoState() {
+  const expiresAt = Number(localStorage.getItem(PROMO_EXPIRES_KEY));
+  const timeLeft = expiresAt - Date.now();
+  const isActive = Boolean(expiresAt && timeLeft > 0);
+
+  return {
+    expiresAt,
+    isActive,
+    isExpired: Boolean(expiresAt && timeLeft <= 0),
+    timeLeft: Math.max(0, timeLeft),
+  };
+}
+
+function renderPromoBanner() {
+  promoState = getPromoState();
+
+  if (promoBannerClosed) {
+    return "";
+  }
+
+  if (promoState.isExpired) {
+    return `
+      <section class="promo-banner is-expired" id="promoBanner">
+        <div>
+          <strong>${t().promoExpired}</strong>
+        </div>
+        <button class="button button--secondary" type="button" data-action="close-promo">
+          ${t().close}
+        </button>
+      </section>
+    `;
+  }
+
+  if (!promoState.isActive) {
+    return "";
+  }
+
+  return `
+    <section class="promo-banner" id="promoBanner">
+      <div>
+        <strong>${t().promoTitle}</strong>
+        <p>${t().promoText}</p>
+        <span>${t().promoCodeLabel}: <code>${PROMO_CODE}</code></span>
+        <span>${t().promoCountdownLabel}: <span data-promo-countdown>${formatCountdown(promoState.timeLeft)}</span></span>
+      </div>
+      <div class="promo-banner__actions">
+        <button class="button" type="button" data-action="copy-promo">${t().copyCode}</button>
+        <button class="button button--secondary" type="button" data-action="close-promo">
+          ${t().close}
+        </button>
+      </div>
+    </section>
+  `;
+}
+
+function renderPromoCountdown() {
+  promoState = getPromoState();
+
+  document.querySelectorAll("[data-promo-countdown]").forEach((element) => {
+    element.textContent = promoState.isActive
+      ? formatCountdown(promoState.timeLeft)
+      : t().promoExpired;
+  });
+
+  if (promoState.isExpired) {
+    document.querySelectorAll("[data-action='apply-promo']").forEach((button) => {
+      button.disabled = true;
+      button.textContent = t().promoExpired;
+    });
+
+    if (promoWasActive) {
+      promoWasActive = false;
+      renderApp();
+    }
+  }
+}
+
+function copyPromoCode(button) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(PROMO_CODE);
+  }
+
+  if (button) {
+    button.textContent = t().codeCopied;
+
+    window.setTimeout(() => {
+      button.textContent = t().copyCode;
+    }, 1400);
+  }
+}
+
+function applyPromoToProduct(productId) {
+  const product = getProductById(productId);
+  promoState = getPromoState();
+
+  if (!product || !promoState.isActive) {
+    return;
+  }
+
+  appliedPromoProducts.add(Number(productId));
+  renderProductDetailPage(productId);
 }
 
 function getActiveProductImage(productId) {
@@ -668,6 +846,8 @@ function renderFooter() {
 
 function renderProductsPage() {
   app.innerHTML = `
+    ${renderPromoBanner()}
+
     <section class="page-header">
       <div>
         <h1>${t().pageTitle}</h1>
@@ -814,9 +994,16 @@ function renderProductDetailPage(productId) {
 
   const discount = getProductDiscount(product);
   const savedAmount = product.oldPrice - product.price;
+  const isPromoApplied = appliedPromoProducts.has(product.id);
+  const promoPrice = getPromoPrice(product);
+  const displayedPrice = isPromoApplied ? promoPrice : product.price;
+  const promoSavings = product.price - promoPrice;
+  promoState = getPromoState();
 
   app.innerHTML = `
     <section class="content-shell">
+      ${renderPromoBanner()}
+
       <button class="button button--secondary back-button" type="button" data-action="back-products">
         ${t().backToProducts}
       </button>
@@ -829,7 +1016,7 @@ function renderProductDetailPage(productId) {
           <h1>${localize(product.title)}</h1>
 
           <div class="product-card__price-row">
-            <span class="product-card__price">${formatPrice(product.price)}</span>
+            <span class="product-card__price">${formatPrice(displayedPrice)}</span>
             <span class="product-card__old-price">${formatPrice(product.oldPrice)}</span>
           </div>
 
@@ -837,6 +1024,28 @@ function renderProductDetailPage(productId) {
             <span>${t().discountLabel}: ${discount}%</span>
             <span>${t().saveLabel} ${formatPrice(savedAmount)}</span>
             <span>${t().stockLabel}: ${product.stock}</span>
+          </div>
+
+          <div class="promo-detail ${promoState.isExpired ? "is-expired" : ""}">
+            <h2>${promoState.isExpired ? t().promoExpired : t().promoActive}</h2>
+            ${
+              promoState.isActive
+                ? `
+                  <p>${t().promoExtraDiscount}</p>
+                  <p>${t().promoCountdownLabel}: <span data-promo-countdown>${formatCountdown(promoState.timeLeft)}</span></p>
+                  <p>${t().finalPriceLabel}: ${formatPrice(promoPrice)}</p>
+                  <p>${t().saveLabel} ${formatPrice(promoSavings)}</p>
+                  <button
+                    class="button"
+                    type="button"
+                    data-action="apply-promo"
+                    ${isPromoApplied ? "disabled" : ""}
+                  >
+                    ${isPromoApplied ? t().promoApplied : t().applyPromo}
+                  </button>
+                `
+                : ""
+            }
           </div>
 
           <div class="detail-block">
@@ -1044,7 +1253,11 @@ function handleAddToCart(productId, button) {
   }
 
   cartCount += 1;
-  cartTotal += product.price;
+  const itemPrice = appliedPromoProducts.has(Number(productId))
+    ? getPromoPrice(product)
+    : product.price;
+
+  cartTotal += itemPrice;
   renderCart();
 
   const restoreText = button.dataset.action === "buy-now" ? t().buyNow : t().addToCart;
@@ -1087,6 +1300,24 @@ app.addEventListener("click", (event) => {
     setActiveProductImage(productId, button.dataset.imageIndex);
   }
 
+  if (button.dataset.action === "copy-promo") {
+    copyPromoCode(button);
+  }
+
+  if (button.dataset.action === "close-promo") {
+    promoBannerClosed = true;
+    localStorage.setItem(PROMO_BANNER_CLOSED_KEY, "true");
+    const promoBanner = document.getElementById("promoBanner");
+
+    if (promoBanner) {
+      promoBanner.remove();
+    }
+  }
+
+  if (button.dataset.action === "apply-promo") {
+    applyPromoToProduct(productId);
+  }
+
   if (button.dataset.action === "cart") {
     handleAddToCart(productId, button);
   }
@@ -1112,5 +1343,7 @@ loginModal.addEventListener("click", (event) => {
   }
 });
 
+initFirstVisitPromo();
+window.setInterval(renderPromoCountdown, 1000);
 window.addEventListener("hashchange", handleRouteChange);
 window.addEventListener("DOMContentLoaded", handleRouteChange);
