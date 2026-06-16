@@ -57,7 +57,7 @@
 .filter-button,
 .account-dropdown button,
 .button {
-  border: 1px solid var(--dark);
+  border: 1px solid var(--gold);
   background: var(--dark);
   color: var(--card);
   cursor: pointer;
@@ -94,11 +94,13 @@
 }
 
 .button--secondary {
-  background: transparent;
+  border-color: var(--border);
+  background: rgba(255, 250, 242, 0.65);
   color: var(--dark);
 }
 
 .button--secondary:hover:not(:disabled) {
+  border-color: var(--gold);
   background: var(--soft);
   color: var(--dark);
 }
@@ -159,6 +161,13 @@
   border: 1px solid var(--border);
   background: var(--card);
   box-shadow: var(--shadow-soft);
+}
+
+.product-card,
+.category-tile,
+.home-benefits div {
+  outline: 1px solid rgba(184, 155, 94, 0.08);
+  outline-offset: -8px;
 }
 
 .promo-banner {
