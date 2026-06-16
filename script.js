@@ -10,6 +10,7 @@ const products = [
     details: "High-back chair with solid support for long desk sessions.",
     specs: ["Steel frame", "Adjustable height", "Dense foam seat"],
     benefits: ["Better posture", "Stable base", "Easy daily use"],
+    shipping: "Ships in 2 business days with a 12-month frame warranty.",
   },
   {
     id: 2,
@@ -22,6 +23,7 @@ const products = [
     details: "Tactile switches and a heavy case for focused typing practice.",
     specs: ["87-key layout", "Hot-swap switches", "Orange backplate"],
     benefits: ["Fast input", "Clean desk setup", "Durable switches"],
+    shipping: "Includes tracked delivery and a 6-month switch warranty.",
   },
   {
     id: 3,
@@ -34,6 +36,7 @@ const products = [
     details: "Angular desk lamp with a focused beam and metal body.",
     specs: ["Matte black finish", "Warm LED", "Adjustable arm"],
     benefits: ["Reduced eye strain", "Small footprint", "Sharp desk style"],
+    shipping: "Delivered in protective packaging with a 30-day return window.",
   },
   {
     id: 4,
@@ -46,15 +49,18 @@ const products = [
     details: "Raised monitor platform with storage space underneath.",
     specs: ["Metal legs", "Wide top panel", "Cable opening"],
     benefits: ["Higher screen position", "More desk space", "Cleaner cables"],
+    shipping: "Ships flat-packed with a 1-year manufacturing warranty.",
   },
 ];
 
 const productsGrid = document.getElementById("productsGrid");
-const cartCount = document.getElementById("cartCount");
-const cartTotal = document.getElementById("cartTotal");
+const cartCountElement = document.getElementById("cartCount");
+const cartTotalElement = document.getElementById("cartTotal");
 
-let cartItems = 0;
-let cartValue = 0;
+let cartCount = 0;
+let cartTotal = 0;
+let openedProductId = null;
+const addButtonTimers = new Map();
 
 function formatPrice(value) {
   return `$${value}`;
@@ -62,6 +68,10 @@ function formatPrice(value) {
 
 function createList(items) {
   return items.map((item) => `<li>${item}</li>`).join("");
+}
+
+function getProductById(productId) {
+  return products.find((product) => product.id === productId);
 }
 
 function renderProducts(productsToRender) {
@@ -85,7 +95,12 @@ function renderProducts(productsToRender) {
             </div>
 
             <div class="product-card__actions">
-              <button class="button button--secondary" type="button" data-action="details">
+              <button
+                class="button button--secondary"
+                type="button"
+                aria-expanded="false"
+                data-action="details"
+              >
                 View details
               </button>
               <button class="button" type="button" data-action="cart">
@@ -102,6 +117,9 @@ function renderProducts(productsToRender) {
 
               <h4>Benefits</h4>
               <ul>${createList(product.benefits)}</ul>
+
+              <h4>Delivery and warranty</h4>
+              <p>${product.shipping}</p>
             </div>
           </div>
         </article>
@@ -110,12 +128,64 @@ function renderProducts(productsToRender) {
     .join("");
 }
 
-function updateCart(product) {
-  cartItems += 1;
-  cartValue += product.price;
+function renderCart() {
+  cartCountElement.textContent = `Cart: ${cartCount} items`;
+  cartTotalElement.textContent = `Total: ${formatPrice(cartTotal)}`;
+}
 
-  cartCount.textContent = `Cart: ${cartItems} ${cartItems === 1 ? "item" : "items"}`;
-  cartTotal.textContent = `Total: ${formatPrice(cartValue)}`;
+function closeProductCard(card) {
+  const details = card.querySelector("[data-details]");
+  const detailsButton = card.querySelector('[data-action="details"]');
+
+  card.classList.remove("is-open");
+  details.classList.remove("is-visible");
+  detailsButton.textContent = "View details";
+  detailsButton.setAttribute("aria-expanded", "false");
+}
+
+function openProductCard(card) {
+  const details = card.querySelector("[data-details]");
+  const detailsButton = card.querySelector('[data-action="details"]');
+
+  card.classList.add("is-open");
+  details.classList.add("is-visible");
+  detailsButton.textContent = "Hide details";
+  detailsButton.setAttribute("aria-expanded", "true");
+}
+
+function handleToggleDetails(productId) {
+  const selectedCard = productsGrid.querySelector(`[data-product-id="${productId}"]`);
+  const allCards = productsGrid.querySelectorAll(".product-card");
+  const shouldCloseCurrentCard = openedProductId === productId;
+
+  allCards.forEach((card) => closeProductCard(card));
+
+  if (shouldCloseCurrentCard) {
+    openedProductId = null;
+    return;
+  }
+
+  openProductCard(selectedCard);
+  openedProductId = productId;
+}
+
+function handleAddToCart(productId, button) {
+  const product = getProductById(productId);
+
+  cartCount += 1;
+  cartTotal += product.price;
+  renderCart();
+
+  button.textContent = "Added";
+
+  window.clearTimeout(addButtonTimers.get(productId));
+
+  const timerId = window.setTimeout(() => {
+    button.textContent = "Add to cart";
+    addButtonTimers.delete(productId);
+  }, 1400);
+
+  addButtonTimers.set(productId, timerId);
 }
 
 productsGrid.addEventListener("click", (event) => {
@@ -127,19 +197,15 @@ productsGrid.addEventListener("click", (event) => {
 
   const card = button.closest(".product-card");
   const productId = Number(card.dataset.productId);
-  const product = products.find((item) => item.id === productId);
 
   if (button.dataset.action === "details") {
-    const details = card.querySelector("[data-details]");
-    const isOpen = details.classList.toggle("is-visible");
-
-    card.classList.toggle("is-open", isOpen);
-    button.textContent = isOpen ? "Hide details" : "View details";
+    handleToggleDetails(productId);
   }
 
   if (button.dataset.action === "cart") {
-    updateCart(product);
+    handleAddToCart(productId, button);
   }
 });
 
 renderProducts(products);
+renderCart();

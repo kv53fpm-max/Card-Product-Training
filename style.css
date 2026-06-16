@@ -14,6 +14,10 @@ button {
   font: inherit;
 }
 
+button:disabled {
+  cursor: wait;
+}
+
 .page-header {
   display: flex;
   align-items: flex-end;
@@ -69,14 +73,19 @@ main {
   flex-direction: column;
   border: 2px solid #303030;
   background: #171717;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
 
 .product-card:hover {
   border-color: #ff6b00;
+  background: #1c1c1c;
 }
 
 .product-card.is-open {
   border-color: #ff8a1d;
+  background: #1b1713;
 }
 
 .product-card__image {
@@ -167,15 +176,26 @@ main {
   cursor: pointer;
   font-weight: 900;
   text-transform: uppercase;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 80ms ease;
 }
 
-.button:hover {
+.button:hover:not(:disabled) {
   background: #111111;
   color: #ff8a1d;
 }
 
-.button:active {
+.button:active:not(:disabled) {
   transform: translateY(2px);
+}
+
+.button:disabled {
+  border-color: #b65000;
+  background: #b65000;
+  color: #111111;
 }
 
 .button--secondary {
@@ -183,20 +203,28 @@ main {
   color: #ff8a1d;
 }
 
-.button--secondary:hover {
+.button--secondary:hover:not(:disabled) {
   background: #ff6b00;
   color: #111111;
 }
 
 .product-card__details {
-  display: none;
+  max-height: 0;
+  overflow: hidden;
   margin-top: 16px;
-  padding-top: 16px;
+  padding-top: 0;
   border-top: 2px solid #303030;
+  opacity: 0;
+  transition:
+    max-height 260ms ease,
+    opacity 180ms ease,
+    padding-top 180ms ease;
 }
 
 .product-card__details.is-visible {
-  display: block;
+  max-height: 520px;
+  padding-top: 16px;
+  opacity: 1;
 }
 
 .product-card__details h4 {
