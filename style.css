@@ -543,6 +543,19 @@ button:disabled {
   text-transform: uppercase;
 }
 
+.product-card__brand,
+.product-card__rating {
+  margin: 8px 0 0;
+  color: #ff8a1d;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.product-card__rating {
+  color: #c9c1b7;
+}
+
 .product-card__description {
   margin: 12px 0 0;
   color: #c9c1b7;
@@ -764,6 +777,22 @@ button:disabled {
   margin: 0;
   font-size: clamp(34px, 5vw, 56px);
   line-height: 1;
+  text-transform: uppercase;
+}
+
+.product-detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.product-detail__meta span {
+  border: 2px solid #303030;
+  background: #101010;
+  color: #d9d2c8;
+  padding: 8px 10px;
+  font-weight: 800;
   text-transform: uppercase;
 }
 

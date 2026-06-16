@@ -1,10 +1,10 @@
-# Product Card Training
+# GreenTech Store
 
-Training product cards built with plain HTML, CSS, and JavaScript.
+Training electronics ecommerce UI built with plain HTML, CSS, and JavaScript.
 Open `index.html` in a browser.
 No frameworks, libraries, backend, Bootstrap, or Tailwind.
 
-Features: product cards, details toggle, cart, filters, sorting, mock login, and RU / EN / UA language switch.
+Features: electronics products, detail pages, gallery, cart, filters, sorting, mock login, FIRST25 promo, and RU / EN / UA language switch.
 Product images use stable placeholder URLs.
 Product detail pages use hash routes like `#/product/1`.
 Style: black and orange, sharp corners, clear borders.
