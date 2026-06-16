@@ -30,11 +30,17 @@ const translations = {
     openProduct: "Открыть товар",
     backToProducts: "Назад к товарам",
     viewProducts: "Смотреть товары",
+    buyNow: "Купить сейчас",
+    discountLabel: "Скидка",
+    saveLabel: "Вы экономите",
+    shortDescriptionTitle: "Коротко",
+    stockLabel: "Наличие",
     productNotFound: "Товар не найден",
     detailsTitle: "Описание",
     specsTitle: "Характеристики",
     benefitsTitle: "Преимущества",
     deliveryTitle: "Доставка и гарантия",
+    warrantyTitle: "Гарантия",
     notesTitle: "Что демонстрирует этот компонент",
     notes: [
       "Рендер карточек товаров из JavaScript-массива.",
@@ -92,11 +98,17 @@ const translations = {
     openProduct: "Open product",
     backToProducts: "Back to products",
     viewProducts: "View products",
+    buyNow: "Buy now",
+    discountLabel: "Discount",
+    saveLabel: "You save",
+    shortDescriptionTitle: "Short description",
+    stockLabel: "Stock",
     productNotFound: "Product not found",
     detailsTitle: "Details",
     specsTitle: "Specs",
     benefitsTitle: "Benefits",
     deliveryTitle: "Delivery and warranty",
+    warrantyTitle: "Warranty",
     notesTitle: "What this component demonstrates",
     notes: [
       "Rendering product cards from a JavaScript array.",
@@ -154,11 +166,17 @@ const translations = {
     openProduct: "Відкрити товар",
     backToProducts: "Назад до товарів",
     viewProducts: "Переглянути товари",
+    buyNow: "Купити зараз",
+    discountLabel: "Знижка",
+    saveLabel: "Ви заощаджуєте",
+    shortDescriptionTitle: "Коротко",
+    stockLabel: "Наявність",
     productNotFound: "Товар не знайдено",
     detailsTitle: "Опис",
     specsTitle: "Характеристики",
     benefitsTitle: "Переваги",
     deliveryTitle: "Доставка і гарантія",
+    warrantyTitle: "Гарантія",
     notesTitle: "Що демонструє цей компонент",
     notes: [
       "Рендер карток товарів із JavaScript-масиву.",
@@ -415,7 +433,32 @@ let activeSort = "default";
 let currentLanguage = "ru";
 let isLoggedIn = false;
 let isAccountMenuOpen = false;
+const activeProductImages = new Map();
 const addButtonTimers = new Map();
+
+const productGallerySeeds = {
+  1: "gaming-chair",
+  2: "mechanical-keyboard",
+  3: "desk-lamp",
+  4: "monitor-stand",
+  5: "headphones",
+  6: "office-desk",
+};
+
+products.forEach((product) => {
+  const seed = productGallerySeeds[product.id];
+
+  product.images = [1, 2, 3].map((imageIndex) => {
+    return `https://picsum.photos/seed/${seed}-${imageIndex}/800/600`;
+  });
+  product.delivery = product.shipping;
+  product.warranty = {
+    ru: product.shipping.ru,
+    en: product.shipping.en,
+    ua: product.shipping.ua,
+  };
+  product.stock = product.id === 3 ? 8 : product.id === 6 ? 3 : 12 + product.id;
+});
 
 function t() {
   return translations[currentLanguage];
@@ -435,6 +478,55 @@ function createList(items) {
 
 function getProductById(productId) {
   return products.find((product) => product.id === Number(productId));
+}
+
+function getProductDiscount(product) {
+  return Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+}
+
+function getActiveProductImage(productId) {
+  return activeProductImages.get(Number(productId)) || 0;
+}
+
+function renderProductGallery(product) {
+  const activeImageIndex = getActiveProductImage(product.id);
+  const activeImage = product.images[activeImageIndex];
+
+  return `
+    <div class="product-gallery">
+      <div class="product-detail__image">
+        <img
+          src="${activeImage}"
+          alt="${localize(product.title)}"
+          onerror="this.remove()"
+        />
+        <span class="product-card__badge">${product.badge}</span>
+      </div>
+
+      <div class="product-thumbnails" aria-label="Product image thumbnails">
+        ${product.images
+          .map(
+            (image, imageIndex) => `
+              <button
+                class="product-thumbnail ${activeImageIndex === imageIndex ? "is-active" : ""}"
+                type="button"
+                data-action="set-image"
+                data-image-index="${imageIndex}"
+                aria-label="${localize(product.title)} image ${imageIndex + 1}"
+              >
+                <img src="${image}" alt="" onerror="this.remove()" />
+              </button>
+            `,
+          )
+          .join("")}
+      </div>
+    </div>
+  `;
+}
+
+function setActiveProductImage(productId, imageIndex) {
+  activeProductImages.set(Number(productId), Number(imageIndex));
+  renderProductDetailPage(productId);
 }
 
 function getVisibleProducts() {
@@ -648,7 +740,7 @@ function renderProducts(productsToRender) {
         >
           <div class="product-card__image">
             <img
-              src="${product.image}"
+              src="${product.images[0]}"
               alt="${localize(product.title)}"
               loading="lazy"
               onerror="this.remove()"
@@ -694,7 +786,7 @@ function renderProducts(productsToRender) {
               <ul>${createList(localize(product.benefits))}</ul>
 
               <h4>${t().deliveryTitle}</h4>
-              <p>${localize(product.shipping)}</p>
+              <p>${localize(product.delivery)}</p>
             </div>
           </div>
         </article>
@@ -720,6 +812,9 @@ function renderProductDetailPage(productId) {
     return;
   }
 
+  const discount = getProductDiscount(product);
+  const savedAmount = product.oldPrice - product.price;
+
   app.innerHTML = `
     <section class="content-shell">
       <button class="button button--secondary back-button" type="button" data-action="back-products">
@@ -727,14 +822,7 @@ function renderProductDetailPage(productId) {
       </button>
 
       <article class="product-detail" data-product-id="${product.id}">
-        <div class="product-detail__image">
-          <img
-            src="${product.image}"
-            alt="${localize(product.title)}"
-            onerror="this.remove()"
-          />
-          <span class="product-card__badge">${product.badge}</span>
-        </div>
+        ${renderProductGallery(product)}
 
         <div class="product-detail__content">
           <p class="product-card__category">${t().categories[product.category]}</p>
@@ -745,7 +833,21 @@ function renderProductDetailPage(productId) {
             <span class="product-card__old-price">${formatPrice(product.oldPrice)}</span>
           </div>
 
-          <p class="product-detail__description">${localize(product.details)}</p>
+          <div class="product-detail__deal">
+            <span>${t().discountLabel}: ${discount}%</span>
+            <span>${t().saveLabel} ${formatPrice(savedAmount)}</span>
+            <span>${t().stockLabel}: ${product.stock}</span>
+          </div>
+
+          <div class="detail-block">
+            <h2>${t().shortDescriptionTitle}</h2>
+            <p>${localize(product.description)}</p>
+          </div>
+
+          <div class="detail-block">
+            <h2>${t().detailsTitle}</h2>
+            <p>${localize(product.details)}</p>
+          </div>
 
           <div class="detail-block">
             <h2>${t().specsTitle}</h2>
@@ -759,12 +861,20 @@ function renderProductDetailPage(productId) {
 
           <div class="detail-block">
             <h2>${t().deliveryTitle}</h2>
-            <p>${localize(product.shipping)}</p>
+            <p>${localize(product.delivery)}</p>
+          </div>
+
+          <div class="detail-block">
+            <h2>${t().warrantyTitle}</h2>
+            <p>${localize(product.warranty)}</p>
           </div>
 
           <div class="product-detail__actions">
             <button class="button" type="button" data-action="cart">
               ${t().addToCart}
+            </button>
+            <button class="button" type="button" data-action="buy-now">
+              ${t().buyNow}
             </button>
             <button class="button button--secondary" type="button" data-action="back-products">
               ${t().viewProducts}
@@ -937,12 +1047,14 @@ function handleAddToCart(productId, button) {
   cartTotal += product.price;
   renderCart();
 
+  const restoreText = button.dataset.action === "buy-now" ? t().buyNow : t().addToCart;
+
   button.textContent = t().added;
 
   window.clearTimeout(addButtonTimers.get(productId));
 
   const timerId = window.setTimeout(() => {
-    button.textContent = t().addToCart;
+    button.textContent = restoreText;
     addButtonTimers.delete(productId);
   }, 1400);
 
@@ -971,7 +1083,15 @@ app.addEventListener("click", (event) => {
     goToProduct(productId);
   }
 
+  if (button.dataset.action === "set-image") {
+    setActiveProductImage(productId, button.dataset.imageIndex);
+  }
+
   if (button.dataset.action === "cart") {
+    handleAddToCart(productId, button);
+  }
+
+  if (button.dataset.action === "buy-now") {
     handleAddToCart(productId, button);
   }
 
